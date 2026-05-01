@@ -1,0 +1,43 @@
+---
+description: General coding principles - dynamic business architecture
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# General Rules
+
+## Triet Ly Thiet Ke
+- **Khong co gi la fix cung**: moi gia tri nghiep vu (status, priority, role, permission, SLA threshold) deu duoc luu DB va doc dong thoi chay
+- **Config-driven**: thay doi business rule = thay doi du lieu trong DB, KHONG sua code
+- **Event-driven**: cac side effect (notification, audit, escalation) thuc hien qua event / queue, khong goi truc tiep trong service
+- **Single source of truth**: moi business rule chi dinh nghia mot noi
+
+## Language & Naming
+- Comment va JSDoc: tieng Viet
+- Ten bien, ham, class: tieng Anh (camelCase / PascalCase)
+- Commit message: tieng Anh, format `type(scope): message`
+- Boolean prefix: `is`, `has`, `can`, `should`
+- Handler prefix: `handle`
+- Async function: dong tu ro hanh dong (`fetchIncidents`, `resolveIncident`)
+- Constant: `UPPER_SNAKE_CASE`
+
+## TypeScript Strict
+- Khong dung `any` — dinh nghia type/interface ro rang
+- Bat buoc `strict: true` trong `tsconfig.json`
+- Dung `unknown` thay `any` khi type chua xac dinh, kem theo type guard
+- Khong dung non-null assertion `!` — xu ly null/undefined ro rang
+- Prefer `type` cho union/intersection, `interface` cho object shape co the extend
+
+## Code Quality
+- `const` mac dinh, `let` khi can reassign, cam `var`
+- Destructuring khi lay >= 2 properties
+- Optional chaining `?.` va `??` thay kiem tra null thu cong
+- Khong de catch block trong — phai log hoac re-throw
+- Khong dung `console.log` trong production — dung Logger service
+
+## Forbidden
+- Khong hardcode status string: `"Cho phe duyet"`, `"ADMIN"`, `"P1"` trong logic
+- Khong hardcode threshold so: `if (minutes > 30)`, `if (approvals >= 3)` trong logic
+- Khong commit `.env`
+- Khong disable eslint khong co comment giai thich
+- Khong viet business rule o nhieu noi khac nhau

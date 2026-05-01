@@ -1,0 +1,65 @@
+---
+description: Git workflow and testing conventions
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Git & Testing
+
+## Branch Naming
+```
+feature/incident-dynamic-workflow
+fix/sla-cache-invalidation
+refactor/rbac-permission-guard
+chore/update-dependencies
+docs/api-endpoints
+```
+
+## Commit Format
+```
+feat(rbac): them dynamic permission guard doc tu DB
+fix(sla): sua cache khong bi xoa khi cap nhat rule
+refactor(workflow): tach state machine logic ra WorkflowService
+test(approval): them test case cho EMERGENCY change 1 phieu
+```
+
+## Test Structure (AAA)
+```typescript
+describe('WorkflowService.assertCanTransition', () => {
+  it('phai throw khi chuyen tiep khong ton tai trong DB', async () => {
+    // Arrange
+    mockPrisma.workflowConfig.findMany.mockResolvedValue([]);
+
+    // Act & Assert
+    await expect(
+      service.assertCanTransition('INCIDENT', 'CLOSED', 'IN_PROGRESS', userId)
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('phai throw ForbiddenException khi user thieu permission', async () => {
+    // Arrange - co transition trong DB nhung user khong co permission
+    mockPrisma.workflowConfig.findMany.mockResolvedValue([
+      { to_status: 'RESOLVED', required_permission: 'incident:resolve' }
+    ]);
+    mockPermissionService.hasPermission.mockResolvedValue(false);
+
+    // Act & Assert
+    await expect(
+      service.assertCanTransition('INCIDENT', 'IN_PROGRESS', 'RESOLVED', userId)
+    ).rejects.toThrow(ForbiddenException);
+  });
+});
+```
+
+## Coverage Requirements
+- Service layer: >= 80%
+- WorkflowService, SlaService, ApprovalService: 100%
+- PermissionService: 100%
+- Controller: >= 60%
+- Utils: >= 90%
+
+## Mock Rules
+- Mock PrismaService — khong goi DB that trong unit test
+- Integration test moi dung DB that (test DB rieng)
+- `jest.clearAllMocks()` trong `afterEach`
+- Mock cache tra ve `null` mac dinh de test luon doc tu DB

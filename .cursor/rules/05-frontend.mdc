@@ -1,0 +1,162 @@
+---
+description: NextJS frontend rules — Server Component, React Query, RBAC UI
+globs: ["frontend/src/**/*.{ts,tsx}"]
+alwaysApply: false
+---
+
+# Frontend Rules (NextJS)
+
+## RBAC Tren UI — Dong Theo Permission
+
+Khong check role de an/hien component — check permission cu the:
+
+```typescript
+// hook doc permission tu server (da cache boi React Query)
+export function usePermission(resource: string, action: string): boolean {
+  const { data: permissions } = useQuery({
+    queryKey: ['my-permissions'],
+    queryFn:  fetchMyPermissions,
+    staleTime: 5 * 60_000, // 5 phut
+  });
+  return permissions?.includes(`${resource}:${action}`) ?? false;
+}
+
+// SAI - check role
+const isAdmin = user.roles.includes('ADMIN');
+if (isAdmin) return <CloseButton />;
+
+// DUNG - check permission
+const canClose = usePermission('incident', 'close');
+if (canClose) return <CloseButton />;
+```
+
+## Server vs Client Component
+```typescript
+// Server Component (mac dinh) — fetch data, render HTML
+// app/(auth)/incidents/page.tsx
+export default async function IncidentsPage({ searchParams }) {
+  const filters = parseFilters(searchParams);
+  const data    = await getIncidents(filters); // goi thang tu server
+  return (
+    <div>
+      <IncidentFilters defaultValues={filters} /> {/* client */}
+      <IncidentTable data={data} />               {/* server */}
+    </div>
+  );
+}
+
+// Client Component — chi khi can: state, event handler, browser API
+'use client';
+export function IncidentFilters({ defaultValues, onFilter }) {
+  const [filters, setFilters] = useState(defaultValues);
+  // ...
+}
+```
+
+## React Query — Server State
+```typescript
+// query keys phai nhat quan — dung object factory
+export const incidentKeys = {
+  all:    () => ['incidents'],
+  lists:  () => [...incidentKeys.all(), 'list'],
+  list:   (f: IncidentFilters) => [...incidentKeys.lists(), f],
+  detail: (id: string) => [...incidentKeys.all(), 'detail', id],
+} as const;
+
+// mutation: optimistic update + invalidate
+export function useAssignIncident() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, dto }: { id: string; dto: AssignIncidentDto }) =>
+      assignIncident(id, dto),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: incidentKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: incidentKeys.lists() });
+      toast.success('Phan cong thanh cong');
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+    },
+  });
+}
+```
+
+## UI State — Zustand
+```typescript
+// Chi luu UI state, KHONG luu server data
+interface IncidentUIStore {
+  selectedIds:    Set<string>;
+  isFilterOpen:   boolean;
+  activeTab:      'open' | 'resolved' | 'closed';
+
+  toggleSelect:   (id: string) => void;
+  toggleFilter:   () => void;
+  setActiveTab:   (tab: IncidentUIStore['activeTab']) => void;
+  clearSelection: () => void;
+}
+
+export const useIncidentUIStore = create<IncidentUIStore>((set) => ({
+  selectedIds:  new Set(),
+  isFilterOpen: false,
+  activeTab:    'open',
+  toggleSelect: (id) => set((s) => {
+    const next = new Set(s.selectedIds);
+    next.has(id) ? next.delete(id) : next.add(id);
+    return { selectedIds: next };
+  }),
+  toggleFilter:   () => set((s) => ({ isFilterOpen: !s.isFilterOpen })),
+  setActiveTab:   (tab) => set({ activeTab: tab }),
+  clearSelection: () => set({ selectedIds: new Set() }),
+}));
+```
+
+## Dynamic Config Tren UI
+Cac gia tri nhu status list, priority list, change type... phai doc tu API:
+```typescript
+// Khong hardcode option list trong component
+// SAI
+const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+
+// DUNG — doc tu config API
+export function useIncidentStatuses() {
+  return useQuery({
+    queryKey: ['config', 'incident-statuses'],
+    queryFn:  fetchIncidentStatuses,
+    staleTime: Infinity, // hiem khi thay doi
+  });
+}
+
+// Dung trong component
+function StatusFilter() {
+  const { data: statuses = [] } = useIncidentStatuses();
+  return (
+    <Select>
+      {statuses.map(s => (
+        <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+      ))}
+    </Select>
+  );
+}
+```
+
+## UX Requirements
+- Luon co Skeleton loading khi fetch
+- Luon co Empty State component khi danh sach trong
+- Confirm dialog truoc action huy khong hoan tac (dong ticket, reject CR)
+- Toast sau moi mutation thanh cong / that bai
+- URL search params dong bo voi filter (de share link)
+```typescript
+// Filter phai sync voi URL
+function useIncidentFilters() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
+
+  const setFilters = useCallback((next: IncidentFilters) => {
+    router.push(`?${buildQueryString(next)}`, { scroll: false });
+  }, [router]);
+
+  return { filters, setFilters };
+}
+```

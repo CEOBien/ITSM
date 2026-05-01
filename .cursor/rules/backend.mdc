@@ -1,0 +1,111 @@
+---
+description: Backend NestJS architecture rules
+globs: ["backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Backend Architecture Rules (NestJS)
+
+## Module Structure
+```
+modules/{domain}/
+  {domain}.module.ts
+  {domain}.controller.ts      # Mong: req/res only
+  {domain}.service.ts         # Business orchestration
+  {domain}.repository.ts      # DB queries phuc tap
+  dto/
+    create-{domain}.dto.ts
+    update-{domain}.dto.ts
+    query-{domain}.dto.ts
+    {domain}-response.dto.ts
+  events/
+    {domain}.events.ts        # Event definitions
+  types/
+    {domain}.types.ts
+```
+
+## Controller - Chi Xu Ly Req/Res
+```typescript
+@Post()
+@RequirePermission('incident', 'create')          // Permission dong tu DB
+@ApiOperation({ summary: 'Tao incident moi' })
+async create(
+  @Body() dto: CreateIncidentDto,
+  @CurrentUser() user: UserPayload,
+): Promise<IncidentResponseDto> {
+  return this.incidentService.create(dto, user.id);
+}
+```
+
+## Service - Orchestration
+```typescript
+/**
+ * Tao incident moi.
+ * Priority duoc tinh tu PriorityConfig trong DB.
+ * SLA due date duoc tinh tu SlaRule trong DB.
+ */
+async create(dto: CreateIncidentDto, creatorId: string): Promise<Incident> {
+  // Tinh priority dong tu DB
+  const priorityCode = await this.workflowService.calculatePriority(
+    'INCIDENT', dto.impactCode, dto.urgencyCode
+  );
+
+  // Tinh SLA deadline dong tu DB
+  const slaDueAt = await this.slaService.calculateDueAt('INCIDENT', priorityCode, new Date());
+
+  const incident = await this.prisma.$transaction(async (tx) => {
+    const created = await tx.incident.create({
+      data: { ...dto, priority_code: priorityCode, sla_due_at: slaDueAt, created_by: creatorId },
+    });
+    await this.auditLogService.log(tx, { entity: 'INCIDENT', id: created.id, action: 'CREATED', actorId: creatorId });
+    return created;
+  });
+
+  // Event -> notification qua queue, khong goi truc tiep
+  this.eventEmitter.emit('incident.created', new IncidentCreatedEvent(incident));
+  return incident;
+}
+```
+
+## Event-Driven Side Effects
+```typescript
+// DUNG - emit event, de handler xu ly notification/audit
+this.eventEmitter.emit('incident.status_changed', new IncidentStatusChangedEvent({
+  incidentId, fromStatus, toStatus, actorId,
+}));
+
+// SAI - goi truc tiep notification trong service
+await this.notificationService.sendEmail(...);  // KHONG lam the nay
+await this.auditLogService.log(...);            // chi log trong transaction
+```
+
+## DTO Rules
+```typescript
+export class CreateIncidentDto {
+  @ApiProperty({ description: 'Tieu de su co', example: 'Loi dang nhap Core Banking' })
+  @IsString() @IsNotEmpty() @MaxLength(255)
+  @Transform(({ value }) => value?.trim())
+  title: string;
+
+  // impact_code doc tu LookupValue trong DB, khong dung enum co dinh
+  @ApiProperty({ description: 'Ma muc do anh huong (lay tu /api/lookups/IMPACT_LEVEL)' })
+  @IsString() @IsNotEmpty()
+  impactCode: string;
+
+  @ApiProperty({ description: 'Ma muc do khan cap (lay tu /api/lookups/URGENCY_LEVEL)' })
+  @IsString() @IsNotEmpty()
+  urgencyCode: string;
+}
+```
+
+## Prisma Rules
+- Select chi field can thiet — tranh `select: *`
+- `include` thay vi nhieu query (tranh N+1)
+- Pagination bat buoc: `skip` + `take` + `orderBy`
+- `$transaction` khi co >= 2 write operations
+
+## Queue / BullMQ
+- Moi job: `attempts: 3, backoff: { type: 'exponential' }`
+- Job processor phai idempotent
+- Log khi bat dau / thanh cong / that bai
+- Timeout hop ly de tranh block queue

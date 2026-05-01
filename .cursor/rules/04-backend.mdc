@@ -1,0 +1,170 @@
+---
+description: NestJS coding rules — Controller, Service, DTO, Event
+globs: ["backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Backend Coding Rules (NestJS)
+
+## Controller — Chi Xu Ly HTTP
+```typescript
+// DUNG: controller mong, khong co logic
+@Post()
+@RequirePermission('incident', 'create')
+@ApiOperation({ summary: 'Tao incident moi' })
+async create(
+  @Body() dto: CreateIncidentDto,
+  @CurrentUser() user: AuthUser,
+): Promise<IncidentResponseDto> {
+  return this.incidentService.create(dto, user.id);
+}
+
+// SAI: co logic trong controller
+@Post()
+async create(@Body() dto: CreateIncidentDto, @CurrentUser() user: AuthUser) {
+  if (dto.impact === 'HIGH') { // SAI
+    dto.priority = 'P1';       // SAI
+  }
+  return this.incidentService.create(dto, user.id);
+}
+```
+
+## Service — Toan Bo Business Logic
+- Moi public method phai co JSDoc tieng Viet
+- Wrap >= 2 write ops trong `prisma.$transaction()`
+- Sau state change: emit event, khong goi service khac truc tiep
+- Khong import service cua module khac — dung EventEmitter2
+
+```typescript
+@Injectable()
+export class IncidentService {
+  constructor(
+    private prisma:       PrismaService,
+    private workflow:     WorkflowService,
+    private sla:          SLAService,
+    private priority:     PriorityService,
+    private eventEmitter: EventEmitter2,
+  ) {}
+
+  /**
+   * Tao incident moi.
+   * Tu dong tinh priority tu impact x urgency matrix.
+   * Tu dong tinh sla_due_at theo policy tuong ung.
+   */
+  async create(dto: CreateIncidentDto, creatorId: string): Promise<Incident> {
+    const priorityId = await this.priority.calculatePriority(dto.impact, dto.urgency);
+    const sla_due_at = await this.sla.calculateDueAt(priorityId, new Date());
+    const ticket_no  = await this.generateTicketNo();
+
+    const incident = await this.prisma.incident.create({
+      data: {
+        ...dto,
+        priorityId,
+        sla_due_at,
+        ticket_no,
+        status:     'NEW',
+        created_by: creatorId,
+      },
+    });
+
+    this.eventEmitter.emit('incident.created', new IncidentCreatedEvent(incident));
+    return incident;
+  }
+}
+```
+
+## DTO
+- Moi field phai co `@ApiProperty`
+- Dung `@Transform` de sanitize (trim, lowercase)
+- Response DTO dung `@Exclude()` cho field nhay cam
+- Dung `@IsUUID()` cho ID fields, khong dung `@IsString()`
+
+```typescript
+export class CreateIncidentDto {
+  @ApiProperty({ example: 'Core Banking bi loi dang nhap' })
+  @IsString() @IsNotEmpty() @MaxLength(255)
+  @Transform(({ value }) => value?.trim())
+  title: string;
+
+  @ApiProperty({ enum: ImpactLevel })
+  @IsEnum(ImpactLevel)
+  impact: ImpactLevel;
+
+  @ApiProperty({ description: 'ID nhom xu ly' })
+  @IsUUID()
+  assignedGroupId: string;
+}
+```
+
+## Event-Driven Pattern
+```typescript
+// Dinh nghia Event class
+export class IncidentTransitionedEvent {
+  constructor(
+    public readonly incidentId: string,
+    public readonly fromStatus: string,
+    public readonly toStatus:   string,
+    public readonly actorId:    string,
+    public readonly note?:      string,
+  ) {}
+}
+
+// Emit trong Service
+this.eventEmitter.emit('incident.transitioned', new IncidentTransitionedEvent(...));
+
+// Lang nghe trong module khac
+@Injectable()
+export class AuditLogListener {
+  @OnEvent('incident.transitioned')
+  async handle(event: IncidentTransitionedEvent): Promise<void> {
+    await this.auditLogService.record({
+      entityType: 'INCIDENT',
+      entityId:   event.incidentId,
+      action:     'STATUS_CHANGED',
+      oldValue:   { status: event.fromStatus },
+      newValue:   { status: event.toStatus },
+      actorId:    event.actorId,
+    });
+  }
+}
+```
+
+## Error Codes — Doc Tu Config
+```typescript
+// Khong hardcode message loi — doc tu error catalog trong DB hoac JSON config
+// errors/catalog.ts (sinh ra tu DB hoac file config)
+export const ERROR_CATALOG: Record<string, { httpStatus: number; message: string }> = {
+  'INC_001': { httpStatus: 404, message: 'Incident khong ton tai' },
+  'INC_002': { httpStatus: 400, message: 'Chuyen trang thai khong hop le' },
+  'CHG_001': { httpStatus: 404, message: 'Change Request khong ton tai' },
+  // Them loi moi o day, khong sua tung service
+};
+
+// GlobalExceptionFilter dung catalog nay de tra response chuan
+```
+
+## Pagination — Bat Buoc Cho Moi List API
+```typescript
+export class PaginationDto {
+  @IsOptional() @IsInt() @Min(1) @Transform(({ value }) => parseInt(value))
+  page: number = 1;
+
+  @IsOptional() @IsInt() @Min(1) @Max(100) @Transform(({ value }) => parseInt(value))
+  pageSize: number = 20;
+}
+
+// Trong service
+async findAll(filters: IncidentFilterDto): Promise<PaginatedResult<Incident>> {
+  const { page, pageSize, ...where } = filters;
+  const [data, total] = await Promise.all([
+    this.prisma.incident.findMany({
+      where: buildWhereClause(where),
+      skip:  (page - 1) * pageSize,
+      take:  pageSize,
+      orderBy: { created_at: 'desc' },
+    }),
+    this.prisma.incident.count({ where: buildWhereClause(where) }),
+  ]);
+  return { data, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+}
+```

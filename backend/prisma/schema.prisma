@@ -1,0 +1,570 @@
+// Prisma Schema — Mini ITSM System v2.0
+// Nguyen tac: khong dung Prisma enum cho gia tri nghiep vu
+// Moi gia tri nghiep vu (status, priority, role...) luu trong bang lookup/config
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// LOOKUP & CONFIG TABLES
+// ============================================================
+
+/// Bang tra cuu gia tri dong — admin co the them gia tri moi khong can deploy
+model LookupValue {
+  id          String  @id @default(uuid())
+  groupCode   String  @map("group_code") // "IMPACT_LEVEL" | "URGENCY_LEVEL" | "PRIORITY" | "CHANGE_TYPE" | "RISK_LEVEL" | "INCIDENT_STATUS" | "CHANGE_STATUS" | "CATEGORY"
+  code        String
+  label       String
+  orderIndex  Int     @default(0) @map("order_index")
+  color       String? // hex color cho badge UI
+  metadata    Json?
+  isActive    Boolean @default(true) @map("is_active")
+
+  @@unique([groupCode, code])
+  @@index([groupCode, isActive])
+  @@map("lookup_values")
+}
+
+/// Ma tran impact x urgency -> priority
+model PriorityConfig {
+  id          String  @id @default(uuid())
+  entityType  String  @map("entity_type") // "INCIDENT"
+  impactCode  String  @map("impact_code")
+  urgencyCode String  @map("urgency_code")
+  resultCode  String  @map("result_code") // ma priority output
+  isActive    Boolean @default(true) @map("is_active")
+
+  @@unique([entityType, impactCode, urgencyCode])
+  @@map("priority_configs")
+}
+
+/// Quy tac SLA theo priority — doc tu DB, khong hardcode
+model SlaRule {
+  id                   String   @id @default(uuid())
+  entityType           String   @map("entity_type") // "INCIDENT"
+  priorityCode         String   @map("priority_code")
+  responseMinutes      Int      @map("response_minutes")
+  resolutionMinutes    Int      @map("resolution_minutes")
+  escalateAfterMinutes Int      @map("escalate_after_minutes")
+  warningThresholdPct  Int      @default(80) @map("warning_threshold_pct") // canh bao khi dat X% thoi gian
+  businessHoursOnly    Boolean  @default(true) @map("business_hours_only")
+  workStartHour        Int      @default(8) @map("work_start_hour")
+  workEndHour          Int      @default(17) @map("work_end_hour")
+  workDays             String   @default("1,2,3,4,5") @map("work_days") // thu 2-6
+  isActive             Boolean  @default(true) @map("is_active")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@unique([entityType, priorityCode])
+  @@map("sla_rules")
+}
+
+/// Cau hinh workflow — state machine dong, doc tu DB
+model WorkflowConfig {
+  id                 String  @id @default(uuid())
+  entityType         String  @map("entity_type") // "INCIDENT" | "CHANGE"
+  fromStatus         String  @map("from_status")
+  toStatus           String  @map("to_status")
+  requiredPermission String  @map("required_permission") // vd: "incident:resolve"
+  conditionFn        String? @map("condition_fn") // ten function trong ConditionRegistry
+  notifyEventKey     String? @map("notify_event_key") // key event thong bao
+  label              String? // nhan hien thi tren UI
+  isActive           Boolean @default(true) @map("is_active")
+
+  @@unique([entityType, fromStatus, toStatus])
+  @@index([entityType, fromStatus, isActive])
+  @@map("workflow_configs")
+}
+
+/// Cau hinh phe duyet — so phieu CAB theo loai change
+model ApprovalConfig {
+  id                 String  @id @default(uuid())
+  entityType         String  @map("entity_type") // "CHANGE"
+  changeTypeCode     String  @map("change_type_code") // "STANDARD" | "NORMAL" | "EMERGENCY"
+  approverPermission String  @map("approver_permission") // "change:approve"
+  minApprovals       Int     @map("min_approvals")
+  minRejections      Int     @map("min_rejections")
+  autoApprove        Boolean @default(false) @map("auto_approve") // STANDARD = true
+  timeoutHours       Int?    @map("timeout_hours")
+  timeoutAction      String? @map("timeout_action") // "APPROVE" | "REJECT"
+  isActive           Boolean @default(true) @map("is_active")
+
+  @@unique([entityType, changeTypeCode])
+  @@map("approval_configs")
+}
+
+/// Quy tac thong bao — dong theo event
+model NotificationRule {
+  id                  String  @id @default(uuid())
+  eventCode           String  @map("event_code") // "INCIDENT_ASSIGNED" | "INCIDENT_SLA_WARNING"
+  recipientPermission String  @map("recipient_permission")
+  channel             String  // "EMAIL" | "IN_APP" | "WEBHOOK"
+  templateCode        String  @map("template_code")
+  isActive            Boolean @default(true) @map("is_active")
+
+  @@index([eventCode, isActive])
+  @@map("notification_rules")
+}
+
+/// Template noi dung thong bao
+model NotificationTemplate {
+  code            String  @id // ma template
+  channel         String  // "EMAIL" | "IN_APP"
+  subjectTemplate String? @map("subject_template")
+  bodyTemplate    String  @map("body_template") // Ho tro {{variable}} placeholder
+  isActive        Boolean @default(true) @map("is_active")
+
+  @@map("notification_templates")
+}
+
+/// Cau hinh he thong chung
+model SystemConfig {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  updatedBy   String?  @map("updated_by")
+
+  @@map("system_configs")
+}
+
+// ============================================================
+// RBAC TABLES
+// ============================================================
+
+/// Permission dinh nghia action cu the
+model Permission {
+  id          String @id @default(uuid())
+  resource    String // "incident" | "change" | "user" | "config"
+  action      String // "create" | "read" | "update" | "delete" | "assign" | "approve" | "close" | "resolve" | "escalate" | "implement" | "schedule" | "manage"
+  scope       String // "own" | "group" | "all"
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@unique([resource, action, scope])
+  @@map("permissions")
+}
+
+/// Role — co the them/sua/xoa qua Admin UI
+model Role {
+  id          String  @id @default(uuid())
+  code        String  @unique // "l1_agent" | "l2_agent" | "incident_manager" | "change_manager" | "cab_member" | "admin" | "viewer"
+  name        String
+  description String?
+  isSystem    Boolean @default(false) @map("is_system") // role he thong: khong xoa duoc
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ============================================================
+// ORGANIZATION
+// ============================================================
+
+/// Don vi to chuc — so do cap bac (chi nhanh, phong ban)
+model OrgUnit {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  level       Int      @default(1)
+  parentId    String?  @map("parent_id")
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  parent   OrgUnit?  @relation("OrgHierarchy", fields: [parentId], references: [id])
+  children OrgUnit[] @relation("OrgHierarchy")
+  users    User[]
+  userRoles       UserRole[]
+  assignedChanges Change[] @relation("ChangeOrgUnit")
+
+  @@map("org_units")
+}
+
+/// Nhom xu ly ticket — quan ly thanh vien, phan cong cong viec
+model AssignmentGroup {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?
+  email       String?  // email nhom de gui thong bao
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members           AssignmentGroupMember[]
+  assignedIncidents Incident[] @relation("IncidentAssignedGroup")
+
+  @@map("assignment_groups")
+}
+
+/// Thanh vien cua nhom xu ly
+model AssignmentGroupMember {
+  groupId   String   @map("group_id")
+  userId    String   @map("user_id")
+  role      String   @default("MEMBER") // "MEMBER" | "LEAD"
+  createdAt DateTime @default(now()) @map("created_at")
+
+  group AssignmentGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("assignment_group_members")
+}
+
+// ============================================================
+// USER
+// ============================================================
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  phone        String?
+  orgUnitId    String?   @map("org_unit_id")
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  orgUnit  OrgUnit?   @relation(fields: [orgUnitId], references: [id])
+  userRoles UserRole[]
+
+  createdIncidents   Incident[]             @relation("IncidentCreator")
+  assignedIncidents  Incident[]             @relation("IncidentAssignee")
+  createdChanges     Change[]               @relation("ChangeCreator")
+  changeApprovals    ChangeApproval[]
+  incidentComments   IncidentComment[]
+  changeComments     ChangeComment[]
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+  groupMemberships   AssignmentGroupMember[]
+  authoredArticles   KnowledgeArticle[]  @relation("ArticleAuthor")
+  reviewedArticles   KnowledgeArticle[]  @relation("ArticleReviewer")
+  articleVersions    KnowledgeVersion[]  @relation("VersionAuthor")
+  articleFeedbacks   ArticleFeedback[]
+
+  @@index([email])
+  @@index([orgUnitId])
+  @@map("users")
+}
+
+model UserRole {
+  userId    String    @map("user_id")
+  roleId    String    @map("role_id")
+  orgUnitId String?   @map("org_unit_id") // optional: role chi ap dung trong don vi cu the
+  expiresAt DateTime? @map("expires_at")  // role tam thoi
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role    Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  orgUnit OrgUnit? @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+
+  @@id([userId, roleId])
+  @@index([orgUnitId])
+  @@map("user_roles")
+}
+
+// ============================================================
+// INCIDENT
+// ============================================================
+
+model Incident {
+  id              String    @id @default(uuid())
+  ticketNo        String    @unique @map("ticket_no") // INC-2026-0001
+  title           String
+  description     String
+  status          String    @default("NEW") // doc tu workflow_configs
+  priorityCode    String    @map("priority_code") // tinh tu PriorityConfig
+  impactCode      String    @map("impact_code")
+  urgencyCode     String    @map("urgency_code")
+  categoryCode    String    @map("category_code")
+  assignedGroupId String?   @map("assigned_group_id")
+  assignedUserId  String?   @map("assigned_user_id")
+  createdBy       String    @map("created_by")
+  slaResponseDue  DateTime? @map("sla_response_due")
+  slaResolutionDue DateTime? @map("sla_resolution_due")
+  slaBreachedAt   DateTime? @map("sla_breached_at")
+  slaWarningAckAt DateTime? @map("sla_warning_ack_at")
+  firstResponseAt DateTime? @map("first_response_at")
+  resolvedAt      DateTime? @map("resolved_at")
+  closedAt        DateTime? @map("closed_at")
+  resolutionNote  String?   @map("resolution_note")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  assignedGroup AssignmentGroup? @relation("IncidentAssignedGroup", fields: [assignedGroupId], references: [id])
+  assignedUser  User?            @relation("IncidentAssignee", fields: [assignedUserId], references: [id])
+  creator       User             @relation("IncidentCreator", fields: [createdBy], references: [id])
+
+  comments    IncidentComment[]
+  attachments IncidentAttachment[]
+
+  @@index([status])
+  @@index([priorityCode])
+  @@index([assignedUserId])
+  @@index([assignedGroupId])
+  @@index([slaResolutionDue])
+  @@index([createdAt])
+  @@index([status, priorityCode])
+  @@map("incidents")
+}
+
+model IncidentComment {
+  id         String   @id @default(uuid())
+  incidentId String   @map("incident_id")
+  userId     String   @map("user_id")
+  content    String
+  isInternal Boolean  @default(false) @map("is_internal") // chi noi bo, user tao khong thay
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@index([incidentId])
+  @@map("incident_comments")
+}
+
+model IncidentAttachment {
+  id         String   @id @default(uuid())
+  incidentId String   @map("incident_id")
+  fileName   String   @map("file_name")
+  fileSize   Int      @map("file_size")
+  mimeType   String   @map("mime_type")
+  filePath   String   @map("file_path")
+  uploadedBy String   @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId])
+  @@map("incident_attachments")
+}
+
+// ============================================================
+// CHANGE REQUEST
+// ============================================================
+
+model Change {
+  id                 String    @id @default(uuid())
+  crNo               String    @unique @map("cr_no") // CR-2026-0001
+  title              String
+  description        String
+  typeCode           String    @map("type_code") // "STANDARD" | "NORMAL" | "EMERGENCY"
+  status             String    @default("DRAFT") // doc tu workflow_configs
+  riskLevel          String    @map("risk_level") // "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
+  rollbackPlan       String    @map("rollback_plan")
+  implementationPlan String    @map("implementation_plan")
+  orgUnitId          String?   @map("org_unit_id")
+  createdBy          String    @map("created_by")
+  submittedAt        DateTime? @map("submitted_at")
+  scheduledAt        DateTime? @map("scheduled_at")
+  implementedAt      DateTime? @map("implemented_at")
+  completedAt        DateTime? @map("completed_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  orgUnit   OrgUnit? @relation("ChangeOrgUnit", fields: [orgUnitId], references: [id])
+  creator   User     @relation("ChangeCreator", fields: [createdBy], references: [id])
+
+  approvals ChangeApproval[]
+  comments  ChangeComment[]
+
+  @@index([status])
+  @@index([typeCode])
+  @@index([createdBy])
+  @@index([scheduledAt])
+  @@index([createdAt])
+  @@map("changes")
+}
+
+model ChangeApproval {
+  id        String    @id @default(uuid())
+  changeId  String    @map("change_id")
+  userId    String    @map("user_id")
+  vote      String?   // "APPROVE" | "REJECT" — null = chua vote
+  comment   String?
+  votedAt   DateTime? @map("voted_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  change Change @relation(fields: [changeId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([changeId, userId])
+  @@index([changeId])
+  @@map("change_approvals")
+}
+
+model ChangeComment {
+  id        String   @id @default(uuid())
+  changeId  String   @map("change_id")
+  userId    String   @map("user_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  change Change @relation(fields: [changeId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([changeId])
+  @@map("change_comments")
+}
+
+// ============================================================
+// AUDIT LOG
+// ============================================================
+
+/// Ghi lai moi thay doi quan trong — khong xoa duoc
+model AuditLog {
+  id         String   @id @default(uuid())
+  entityType String   @map("entity_type") // "INCIDENT" | "CHANGE" | "USER"
+  entityId   String   @map("entity_id")
+  action     String   // "CREATED" | "STATUS_CHANGED" | "ASSIGNED" | "COMMENTED" | "ESCALATED"
+  oldValue   Json?    @map("old_value")
+  newValue   Json?    @map("new_value")
+  actorId    String?  @map("actor_id") // null = hanh dong tu dong cua he thong
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  title     String
+  body      String
+  channel   String    @default("IN_APP") // "IN_APP" | "EMAIL"
+  eventCode String    @map("event_code")
+  entityType String?  @map("entity_type")
+  entityId  String?   @map("entity_id")
+  isRead    Boolean   @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ============================================================
+// KNOWLEDGE MANAGEMENT
+// ============================================================
+
+/// Danh muc tri thuc — co the co cap bac cha-con
+model KnowledgeCategory {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  icon        String? // ten icon (lucide)
+  parentId    String? @map("parent_id")
+  orderIndex  Int     @default(0) @map("order_index")
+  isActive    Boolean @default(true) @map("is_active")
+
+  parent   KnowledgeCategory?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children KnowledgeCategory[] @relation("CategoryTree")
+  articles KnowledgeArticle[]
+
+  @@map("knowledge_categories")
+}
+
+/// Bai viet tri thuc
+model KnowledgeArticle {
+  id          String    @id @default(uuid())
+  articleNo   String    @unique @map("article_no") // KB-2026-0001
+  title       String
+  summary     String?   // tom tat ngan
+  content     String    // noi dung chinh (Markdown)
+  categoryId  String?   @map("category_id")
+  /// HOW_TO | FAQ | TROUBLESHOOT | POLICY | KNOWN_ERROR
+  type        String    @default("HOW_TO")
+  /// DRAFT | REVIEW | PUBLISHED | ARCHIVED
+  status      String    @default("DRAFT")
+  tags        String[]  @default([])
+  viewCount   Int       @default(0) @map("view_count")
+  helpfulCount    Int   @default(0) @map("helpful_count")
+  notHelpfulCount Int   @default(0) @map("not_helpful_count")
+  authorId    String    @map("author_id")
+  reviewedBy  String?   @map("reviewed_by")
+  publishedAt DateTime? @map("published_at")
+  archivedAt  DateTime? @map("archived_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  category  KnowledgeCategory? @relation(fields: [categoryId], references: [id])
+  author    User               @relation("ArticleAuthor", fields: [authorId], references: [id])
+  reviewer  User?              @relation("ArticleReviewer", fields: [reviewedBy], references: [id])
+  versions  KnowledgeVersion[]
+  feedbacks ArticleFeedback[]
+
+  @@index([status, type])
+  @@index([categoryId])
+  @@index([authorId])
+  @@map("knowledge_articles")
+}
+
+/// Lich su phien ban bai viet
+model KnowledgeVersion {
+  id        String   @id @default(uuid())
+  articleId String   @map("article_id")
+  version   Int
+  title     String
+  content   String
+  note      String?  // ghi chu thay doi
+  authorId  String   @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  article KnowledgeArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  author  User             @relation("VersionAuthor", fields: [authorId], references: [id])
+
+  @@unique([articleId, version])
+  @@map("knowledge_versions")
+}
+
+/// Phan hoi huu ich / khong huu ich
+model ArticleFeedback {
+  id        String   @id @default(uuid())
+  articleId String   @map("article_id")
+  userId    String   @map("user_id")
+  helpful   Boolean
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  article KnowledgeArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id])
+
+  @@unique([articleId, userId])
+  @@map("article_feedbacks")
+}

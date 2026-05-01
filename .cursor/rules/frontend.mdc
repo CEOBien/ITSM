@@ -1,0 +1,116 @@
+---
+description: NextJS frontend rules
+globs: ["frontend/src/**/*.{ts,tsx}"]
+alwaysApply: false
+---
+
+# Frontend Rules (NextJS)
+
+## Component Rules
+- Server Component mac dinh — `'use client'` chi khi can state/event/browser API
+- Props interface dat tren component: `{ComponentName}Props`
+- Permission check dong: goi `/api/auth/me` lay danh sach permissions, hien thi UI theo do
+
+## Permission-Driven UI
+```typescript
+// Hook lay permissions cua user hien tai
+function usePermissions() {
+  const { data } = useQuery({
+    queryKey: ['auth', 'me'],
+    queryFn: fetchCurrentUser,
+    staleTime: 300_000,
+  });
+  return {
+    can: (resource: string, action: string) =>
+      data?.permissions?.includes(`${resource}:${action}`) ?? false,
+  };
+}
+
+// DUNG - hien thi nut dua tren permission dong
+function IncidentActions({ incident }: { incident: Incident }) {
+  const { can } = usePermissions();
+  return (
+    <div>
+      {can('incident', 'assign')   && <AssignButton incident={incident} />}
+      {can('incident', 'escalate') && <EscalateButton incident={incident} />}
+      {can('incident', 'resolve')  && <ResolveButton incident={incident} />}
+    </div>
+  );
+}
+
+// SAI - hardcode role
+if (user.role === 'ADMIN') return <AdminPanel />;
+```
+
+## Status & Lookup - Doc Tu API
+```typescript
+// DUNG - lay status list tu API (dong theo cau hinh DB)
+function useIncidentStatuses() {
+  return useQuery({
+    queryKey: ['lookups', 'INCIDENT_STATUS'],
+    queryFn: () => fetchLookups('INCIDENT_STATUS'),
+    staleTime: 600_000, // it thay doi
+  });
+}
+
+// SAI - hardcode option
+const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+```
+
+## State Management
+- React Query: moi data tu API
+- Zustand: UI state (filters, modal, sidebar)
+- `useState`: state local don gian
+
+## Query Keys - Nhat Quan
+```typescript
+export const QUERY_KEYS = {
+  incidents: {
+    all:    ['incidents'] as const,
+    list:   (f: IncidentFilters) => ['incidents', 'list', f] as const,
+    detail: (id: string)         => ['incidents', 'detail', id] as const,
+  },
+  lookups: {
+    byGroup: (group: string) => ['lookups', group] as const,
+  },
+  auth: {
+    me: ['auth', 'me'] as const,
+  },
+};
+```
+
+## Allowed Transitions - Doc Tu API
+```typescript
+// Hien thi nut hanh dong dua tren chuyen tiep hop le tu server
+function useAllowedTransitions(entityType: string, currentStatus: string) {
+  return useQuery({
+    queryKey: ['workflow', entityType, currentStatus],
+    queryFn: () => fetchAllowedTransitions(entityType, currentStatus),
+  });
+}
+
+function IncidentStatusActions({ incident }: Props) {
+  const { data: transitions = [] } = useAllowedTransitions('INCIDENT', incident.status);
+  return (
+    <>
+      {transitions.map(t => (
+        <TransitionButton key={t.to_status} transition={t} incident={incident} />
+      ))}
+    </>
+  );
+}
+```
+
+## Error Handling
+- `error.tsx`: bat loi page level
+- Mutation error: toast notification
+- 401: redirect login qua axios interceptor
+- 403: component "Khong co quyen truy cap"
+- Loading state: Skeleton component
+- Empty state: component bao gom icon + message
+
+## Performance
+- `dynamic()` cho component nang (charts, rich editor)
+- `React.memo` cho component nhan array/object props thuong xuyen re-render
+- Debounce 300ms cho o tim kiem
+- Pagination bat buoc khi list > 20 items

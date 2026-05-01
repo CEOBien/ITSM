@@ -1,0 +1,84 @@
+---
+description: Git workflow, testing, general coding rules
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# General & Git & Testing
+
+## Nguyen Tac Chung
+- Comment va JSDoc: tieng Viet
+- Ten bien/ham/class: tieng Anh
+- Khong dung `any` — dinh nghia type ro rang
+- Khong dung magic number / string — extract ra constant co ten ro nghia
+- Khong `console.log` trong production — dung NestJS Logger
+- Khong commit `.env`, secret, key
+- Khong disable eslint tru khi co comment giai thich ly do
+
+## Branch Naming
+```
+feature/incident-sla-auto-escalation
+fix/sla-calculation-skip-weekend
+refactor/extract-workflow-engine
+chore/upgrade-nestjs-v11
+docs/api-endpoint-reference
+```
+
+## Commit Format
+```
+feat(incident): tu dong leo thang khi vi pham SLA theo policy
+fix(sla): sua tinh sai business hours cuoi tuan
+refactor(rbac): chuyen permission check sang PermissionService tap trung
+test(change): them test case approval policy thay doi duoc
+```
+
+## Test — AAA Pattern
+```typescript
+describe('SLAService.calculateDueAt', () => {
+  it('phai cong them dung gio lam viec theo policy', async () => {
+    // Arrange
+    const policy = buildMockSLAPolicy({ resolutionMinutes: 240, businessHoursOnly: true });
+    mockPrisma.slaPolicy.findFirst.mockResolvedValue(policy);
+    const createdAt = new Date('2026-04-06T08:00:00'); // Thu 2 8h sang
+
+    // Act
+    const dueAt = await slaService.calculateDueAt('priority-id', createdAt);
+
+    // Assert — 240 phut lam viec = 12h trua cung ngay
+    expect(dueAt).toEqual(new Date('2026-04-06T12:00:00'));
+  });
+
+  it('phai bo qua ngay cuoi tuan khi businessHoursOnly = true', async () => {
+    // Arrange
+    const policy = buildMockSLAPolicy({ resolutionMinutes: 480, businessHoursOnly: true });
+    mockPrisma.slaPolicy.findFirst.mockResolvedValue(policy);
+    const createdAt = new Date('2026-04-10T16:00:00'); // Thu 6 4h chieu (con 1.5h lam viec)
+
+    // Act
+    const dueAt = await slaService.calculateDueAt('priority-id', createdAt);
+
+    // Assert — 480 phut = 1.5h Thu 6 + 6.5h Thu 2 tuan sau
+    expect(dueAt.getDay()).toBe(1); // Thu 2
+  });
+});
+```
+
+## Coverage Requirements
+| Layer | Min Coverage |
+|---|---|
+| Domain Service (SLA, Workflow, Approval) | 90% |
+| Application Service (Incident, Change) | 80% |
+| Controller | 60% |
+| Utility / Helper | 90% |
+| Condition Registry functions | 100% |
+
+## PR Checklist
+Truoc khi tao PR, tu check:
+- [ ] Khong co gia tri nghiep vu hardcode trong code moi
+- [ ] State transition dung WorkflowService, khong check truc tiep
+- [ ] Permission check dung PermissionService / PermissionGuard
+- [ ] Moi write operation co audit log trong cung transaction
+- [ ] Moi thay doi trang thai emit event thay vi goi service khac
+- [ ] Them/sua test cho phan thay doi
+- [ ] Migration khong co breaking change
+- [ ] Seed cap nhat neu co bang config moi

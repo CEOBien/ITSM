@@ -1,0 +1,314 @@
+---
+description: Domain layer — State Machine dong, SLA Policy dong, Approval Policy dong
+globs: ["backend/src/modules/**/*.ts", "backend/src/domain/**/*.ts"]
+alwaysApply: false
+---
+
+# Domain Layer Rules
+
+## State Machine — Doc Tu DB
+
+Khong hardcode trang thai chuyen doi trong code.
+`WorkflowService` la noi duy nhat xu ly state transition.
+
+```typescript
+@Injectable()
+export class WorkflowService {
+  constructor(
+    private prisma: PrismaService,
+    private cache: CacheService,
+  ) {}
+
+  /**
+   * Lay tat ca transition hop le tu DB, cache 10 phut.
+   * Admin co the them transition moi qua UI ma khong can deploy.
+   */
+  async getTransitionsFor(entityType: string, fromStatus: string): Promise<WorkflowTransition[]> {
+    const cacheKey = `workflow:${entityType}:${fromStatus}`;
+    const cached = await this.cache.get<WorkflowTransition[]>(cacheKey);
+    if (cached) return cached;
+
+    const transitions = await this.prisma.workflowTransition.findMany({
+      where: { entityType, fromStatus, isActive: true },
+      include: { requiredRoles: true },
+    });
+
+    await this.cache.set(cacheKey, transitions, 600);
+    return transitions;
+  }
+
+  async getTransition(
+    entityType: string,
+    fromStatus: string,
+    toStatus: string,
+  ): Promise<WorkflowTransition | null> {
+    const transitions = await this.getTransitionsFor(entityType, fromStatus);
+    return transitions.find(t => t.toStatus === toStatus) ?? null;
+  }
+
+  /**
+   * Thuc hien chuyen trang thai.
+   * 1. Kiem tra transition ton tai
+   * 2. Kiem tra quyen
+   * 3. Kiem tra dieu kien dong
+   * 4. Cap nhat DB
+   * 5. Emit event -> de module khac lang nghe
+   */
+  async transition(params: {
+    entityType:  string;
+    entityId:    string;
+    fromStatus:  string;
+    toStatus:    string;
+    actorId:     string;
+    note?:       string;
+    metadata?:   Record<string, unknown>;
+  }): Promise<void> {
+    const { entityType, entityId, fromStatus, toStatus, actorId } = params;
+
+    const transition = await this.getTransition(entityType, fromStatus, toStatus);
+    if (!transition) {
+      throw new BadRequestException(
+        `Khong the chuyen [${entityType}] tu [${fromStatus}] sang [${toStatus}]`
+      );
+    }
+
+    // Condition check
+    if (transition.conditionFn) {
+      const entity = await this.loadEntity(entityType, entityId);
+      const ok = await this.evaluateCondition(transition.conditionFn, entity, actorId);
+      if (!ok) throw new BadRequestException('Dieu kien chuyen trang thai chua thoa man');
+    }
+
+    // Emit event — cac module khac tu lang nghe va xu ly
+    this.eventEmitter.emit(`${entityType.toLowerCase()}.transition`, {
+      entityType, entityId, fromStatus, toStatus, actorId,
+      note: params.note,
+      notifyEventKey: transition.notifyEventKey,
+    });
+  }
+
+  /**
+   * evaluateCondition chay function duoc luu ten trong DB.
+   * Cac condition function duoc dang ky truoc trong ConditionRegistry.
+   */
+  async evaluateCondition(
+    conditionFn: string,
+    entity:      unknown,
+    actorId:     string,
+  ): Promise<boolean> {
+    const fn = this.conditionRegistry.get(conditionFn);
+    if (!fn) throw new InternalServerErrorException(`Condition function [${conditionFn}] chua duoc dang ky`);
+    return fn(entity, actorId);
+  }
+}
+
+// Dang ky condition functions — them moi o day khi co nghiep vu moi
+@Injectable()
+export class ConditionRegistry {
+  private registry = new Map<string, ConditionFn>();
+
+  constructor() {
+    this.register('change.min_approvals_met', async (change: Change) => {
+      const policy = await this.approvalPolicyService.getPolicy(change.type);
+      const approved = change.approvals.filter(a => a.vote === 'APPROVE').length;
+      return approved >= policy.minApprovals;
+    });
+
+    this.register('incident.sla_not_breached', async (incident: Incident) => {
+      return new Date() <= incident.sla_due_at;
+    });
+
+    // Them condition moi o day, khong sua WorkflowService
+  }
+
+  register(name: string, fn: ConditionFn): void {
+    this.registry.set(name, fn);
+  }
+
+  get(name: string): ConditionFn | undefined {
+    return this.registry.get(name);
+  }
+}
+```
+
+## SLA Policy — Doc Tu DB
+
+```typescript
+@Injectable()
+export class SLAService {
+  /**
+   * Tinh sla_due_at dua tren policy doc tu DB.
+   * policy co the thay doi qua Admin UI ma khong can code lai.
+   */
+  async calculateDueAt(priorityId: string, createdAt: Date): Promise<Date> {
+    const policy = await this.getActivePolicyByPriority(priorityId);
+    if (!policy) throw new NotFoundException(`Khong tim thay SLA policy cho priority: ${priorityId}`);
+
+    if (policy.businessHoursOnly) {
+      return this.addBusinessMinutes(createdAt, policy.resolutionMinutes, policy.businessHoursConfig);
+    }
+    return new Date(createdAt.getTime() + policy.resolutionMinutes * 60_000);
+  }
+
+  /**
+   * Lay policy dang active. Neu admin cap nhat policy -> apply cho ticket moi.
+   * Ticket cu van giu sla_due_at da tinh truoc do.
+   */
+  async getActivePolicyByPriority(priorityId: string): Promise<SLAPolicy | null> {
+    return this.prisma.slaPolicy.findFirst({
+      where: { priorityId, isActive: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /** BullMQ job chay moi 1 phut de kiem tra SLA */
+  async checkBreaches(): Promise<void> {
+    const policies = await this.prisma.slaPolicy.findMany({ where: { isActive: true } });
+
+    for (const policy of policies) {
+      const warningThreshold = new Date(
+        Date.now() + policy.warningBeforeMinutes * 60_000
+      );
+
+      // Lay ticket sap vi pham SLA
+      const atRisk = await this.prisma.incident.findMany({
+        where: {
+          status: { notIn: ['RESOLVED', 'CLOSED'] },
+          sla_due_at: { lte: warningThreshold, gt: new Date() },
+          slWarningAckAt: null, // chua gui canh bao lan nay
+        },
+        select: { id: true, assignedUserId: true, priority: true },
+      });
+
+      for (const incident of atRisk) {
+        this.eventEmitter.emit('incident.sla.warning', {
+          incidentId: incident.id,
+          minutesRemaining: policy.warningBeforeMinutes,
+        });
+        // Danh dau da gui canh bao
+        await this.prisma.incident.update({
+          where: { id: incident.id },
+          data: { slWarningAckAt: new Date() },
+        });
+      }
+
+      // Lay ticket da vi pham SLA -> leo thang
+      const breached = await this.prisma.incident.findMany({
+        where: {
+          status: { notIn: ['RESOLVED', 'CLOSED'] },
+          sla_due_at: { lt: new Date() },
+          slaBreachedAt: null, // chua xu ly vi pham lan nay
+        },
+      });
+
+      for (const incident of breached) {
+        this.eventEmitter.emit('incident.sla.breached', { incidentId: incident.id });
+      }
+    }
+  }
+}
+```
+
+## Approval Policy — Doc Tu DB
+
+```typescript
+@Injectable()
+export class ApprovalPolicyService {
+  /**
+   * Lay policy phe duyet theo loai change.
+   * Admin co the doi minApprovals tu 3 -> 2 qua UI ma khong can deploy.
+   */
+  async getPolicy(changeType: string): Promise<ApprovalPolicy> {
+    const policy = await this.prisma.approvalPolicy.findFirst({
+      where: { changeType, isActive: true },
+    });
+    if (!policy) throw new NotFoundException(`Khong co approval policy cho change type: ${changeType}`);
+    return policy;
+  }
+
+  /**
+   * Kiem tra ket qua vote sau moi lan CAB member vote.
+   * Ket qua phu thuoc policy, khong fix cung con so.
+   */
+  async evaluateVotes(changeId: string): Promise<'APPROVED' | 'REJECTED' | 'PENDING'> {
+    const change = await this.prisma.change.findUniqueOrThrow({
+      where: { id: changeId },
+      include: { approvals: true },
+    });
+
+    const policy = await this.getPolicy(change.type);
+
+    if (policy.autoApprove) return 'APPROVED';
+
+    const approvedCount = change.approvals.filter(a => a.vote === 'APPROVE').length;
+    const rejectedCount = change.approvals.filter(a => a.vote === 'REJECT').length;
+
+    if (approvedCount >= policy.minApprovals) return 'APPROVED';
+    if (rejectedCount >= policy.minRejections) return 'REJECTED';
+
+    // Kiem tra timeout neu co cau hinh
+    if (policy.timeoutHours && policy.timeoutAction) {
+      const deadline = new Date(change.submittedAt!.getTime() + policy.timeoutHours * 3_600_000);
+      if (new Date() > deadline) return policy.timeoutAction;
+    }
+
+    return 'PENDING';
+  }
+}
+```
+
+## Priority & Category — Doc Tu DB
+Khong dung enum Priority trong code nghiep vu:
+
+```typescript
+// Bang priorities (luu trong DB, admin quan ly)
+// id | code   | name        | level | color
+// -- | ------ | ----------- | ----- | ------
+// .. | p1     | Critical    | 1     | #FF0000
+// .. | p2     | High        | 2     | #FF8000
+// .. | p3     | Medium      | 3     | #FFD700
+// .. | p4     | Low         | 4     | #00AA00
+
+// Bang impact_urgency_matrix (luu trong DB, admin co the chinh)
+// impact_level | urgency_level | priority_id
+// HIGH         | HIGH          | {id cua P1}
+// HIGH         | MEDIUM        | {id cua P2}
+// ...
+
+@Injectable()
+export class PriorityService {
+  async calculatePriority(impactLevel: string, urgencyLevel: string): Promise<string> {
+    const rule = await this.prisma.impactUrgencyMatrix.findFirst({
+      where: { impactLevel, urgencyLevel },
+      include: { priority: true },
+    });
+    if (!rule) throw new NotFoundException(`Khong co rule cho impact=${impactLevel}, urgency=${urgencyLevel}`);
+    return rule.priorityId;
+  }
+}
+```
+
+## Notification Template — Doc Tu DB
+```typescript
+// Bang notification_templates
+// event_key                    | channel | subject_template | body_template
+// incident.assigned            | EMAIL   | 'Ticket {{ticket_no}} da duoc assign cho ban' | '...'
+// incident.sla.warning         | IN_APP  | null | 'Ticket {{ticket_no}} sap het han SLA'
+// change.approval_required     | EMAIL   | 'CR {{cr_no}} can ban phe duyet' | '...'
+
+@Injectable()
+export class NotificationService {
+  @OnEvent('incident.transition')
+  async handleTransitionEvent(event: TransitionEvent): Promise<void> {
+    if (!event.notifyEventKey) return;
+
+    const templates = await this.getTemplatesByEventKey(event.notifyEventKey);
+    const recipients = await this.resolveRecipients(event);
+
+    for (const template of templates) {
+      const rendered = this.renderTemplate(template, event);
+      await this.send(template.channel, recipients, rendered);
+    }
+  }
+}
+```

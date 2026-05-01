@@ -1,0 +1,269 @@
+---
+description: Dynamic RBAC - roles and permissions fully driven by database
+globs: ["backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Dynamic RBAC Rules
+
+## Triet Ly
+- Role va Permission la du lieu trong DB, KHONG phai enum co dinh trong code
+- Mot User co nhieu Role, mot Role co nhieu Permission
+- Permission la string co cau truc: `{resource}:{action}` (vd: `incident:create`, `change:approve`)
+- He thong khong biet truoc co bao nhieu role — Admin tu tao, sua, xoa qua UI
+
+## Data Model
+
+```prisma
+model Role {
+  id          String   @id @default(uuid())
+  code        String   @unique          // vd: "l1_agent", "cab_member"
+  name        String                    // vd: "L1 Agent", "CAB Member"
+  description String?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+
+  userRoles   UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  resource    String                    // vd: "incident", "change", "user"
+  action      String                    // vd: "create", "read", "update", "assign", "approve"
+  description String?
+  created_at  DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  role_id       String
+  permission_id String
+  created_at    DateTime @default(now())
+
+  role          Role       @relation(fields: [role_id],       references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permission_id], references: [id], onDelete: Cascade)
+
+  @@id([role_id, permission_id])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  user_id    String
+  role_id    String
+  // Pham vi ap dung: null = toan he thong, co gia tri = gioi han theo org unit
+  scope_id   String?
+  granted_at DateTime @default(now())
+  granted_by String
+
+  user       User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  role       Role    @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, role_id])
+  @@map("user_roles")
+}
+```
+
+## Permission Naming Convention
+```
+// Format: {resource}:{action}
+incident:create
+incident:read
+incident:update
+incident:assign
+incident:escalate
+incident:resolve
+incident:close
+
+change:create
+change:read
+change:update
+change:submit
+change:approve
+change:reject
+change:schedule
+change:implement
+
+user:create
+user:read
+user:update
+user:delete
+
+role:create
+role:read
+role:update
+role:delete
+role:assign-permission
+
+sla:read
+sla:configure
+
+dashboard:read
+report:export
+```
+
+## Permission Service - Load Tu DB
+
+```typescript
+@Injectable()
+export class PermissionService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CacheService,
+  ) {}
+
+  /**
+   * Lay tap hop permission cua user, co cache 5 phut.
+   * Cache bi xoa khi role cua user thay doi.
+   */
+  async getUserPermissions(userId: string): Promise<Set<string>> {
+    const cacheKey = `user_permissions:${userId}`;
+    const cached = await this.cache.get<string[]>(cacheKey);
+    if (cached) return new Set(cached);
+
+    const userRoles = await this.prisma.userRole.findMany({
+      where: { user_id: userId },
+      include: {
+        role: {
+          include: {
+            permissions: { include: { permission: true } },
+          },
+        },
+      },
+    });
+
+    const permissions = userRoles.flatMap(ur =>
+      ur.role.permissions.map(rp => `${rp.permission.resource}:${rp.permission.action}`)
+    );
+
+    const permSet = [...new Set(permissions)];
+    await this.cache.set(cacheKey, permSet, 300); // cache 5 phut
+    return new Set(permSet);
+  }
+
+  /** Kiem tra user co permission cu the khong */
+  async hasPermission(userId: string, resource: string, action: string): Promise<boolean> {
+    const permissions = await this.getUserPermissions(userId);
+    return permissions.has(`${resource}:${action}`);
+  }
+
+  /** Xoa cache khi role/permission thay doi */
+  async invalidateUserCache(userId: string): Promise<void> {
+    await this.cache.del(`user_permissions:${userId}`);
+  }
+}
+```
+
+## Permission Guard - Doc Dong Tu DB
+
+```typescript
+/**
+ * Guard kiem tra permission dong tu DB.
+ * Su dung decorator @RequirePermission('resource', 'action')
+ * KHONG dung @Roles('ADMIN') vi role la dong
+ */
+@Injectable()
+export class PermissionGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly permissionService: PermissionService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const required = this.reflector.getAllAndOverride<PermissionMeta>(
+      PERMISSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    // Khong yeu cau permission -> bo qua guard
+    if (!required) return true;
+
+    const request = context.switchToHttp().getRequest();
+    const user: UserPayload = request.user;
+
+    return this.permissionService.hasPermission(
+      user.id,
+      required.resource,
+      required.action,
+    );
+  }
+}
+
+// Decorator su dung trong controller
+export const RequirePermission = (resource: string, action: string) =>
+  SetMetadata(PERMISSION_KEY, { resource, action });
+```
+
+## Su Dung Trong Controller
+
+```typescript
+// DUNG - permission dong, doc tu DB
+@Post()
+@RequirePermission('incident', 'create')
+async create(@Body() dto: CreateIncidentDto, @CurrentUser() user: UserPayload) {
+  return this.incidentService.create(dto, user.id);
+}
+
+@Patch(':id/approve')
+@RequirePermission('change', 'approve')
+async approve(@Param('id') id: string, @CurrentUser() user: UserPayload) {
+  return this.changeService.approve(id, user.id);
+}
+
+// SAI - hardcode role
+@Roles('ADMIN', 'MANAGER')        // SAI: role co dinh
+@Roles(Role.L1_AGENT)             // SAI: enum co dinh
+async someAction() { ... }
+```
+
+## Scope-Based Permission (tuy chon mo rong)
+```typescript
+/**
+ * Mot so permission chi ap dung trong pham vi org unit nhat dinh.
+ * Vi du: L2 Core Banking chi xu ly incident cua nhom Core Banking.
+ */
+async canAccessIncident(userId: string, incident: Incident): Promise<boolean> {
+  const hasPermission = await this.hasPermission(userId, 'incident', 'read');
+  if (!hasPermission) return false;
+
+  const userRoles = await this.getUserRolesWithScope(userId);
+
+  // Neu co it nhat 1 role khong gioi han scope -> toan quyen
+  const hasGlobalRole = userRoles.some(ur => !ur.scope_id);
+  if (hasGlobalRole) return true;
+
+  // Kiem tra scope co khop voi nhom cua incident
+  return userRoles.some(ur => ur.scope_id === incident.assigned_group_id);
+}
+```
+
+## Quan Ly Permission Qua API
+
+```typescript
+// Admin co the them/xoa permission khoi role qua API
+// KHONG can sua code, chi cap nhat DB
+
+// POST /api/roles/:roleId/permissions
+// Body: { permissionId: string }
+
+// DELETE /api/roles/:roleId/permissions/:permissionId
+
+// POST /api/users/:userId/roles
+// Body: { roleId: string, scopeId?: string }
+```
+
+## Cache Invalidation
+```typescript
+// Khi cap nhat role cua user -> xoa cache
+await this.permissionService.invalidateUserCache(userId);
+
+// Khi cap nhat permission cua role -> xoa cache tat ca user co role do
+const affectedUsers = await this.getUserIdsByRole(roleId);
+await Promise.all(affectedUsers.map(id => this.permissionService.invalidateUserCache(id)));
+```

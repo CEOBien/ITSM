@@ -1,0 +1,108 @@
+---
+description: Prisma schema, migration, seed rules
+globs: ["backend/prisma/**/*", "backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Database Rules
+
+## Schema — Khong Dung Enum Prisma Cho Nghiep Vu
+Enum Prisma fix cung gia tri trong DB migration.
+Thay vao do, dung bang lookup de admin co the them gia tri moi:
+
+```prisma
+# SAI — khi them P5 phai viet migration moi
+enum Priority {
+  P1
+  P2
+  P3
+  P4
+}
+
+# DUNG — them priority moi chi can insert 1 row
+model Priority {
+  id    String @id @default(uuid())
+  code  String @unique  // 'p1', 'p2'
+  name  String           // 'Critical', 'High'
+  level Int              // 1, 2, 3, 4 (de sort)
+  color String           // hex color cho UI
+  incidents Incident[]
+  slaPolicy SLAPolicy[]
+  @@map("priorities")
+}
+
+model Incident {
+  id         String   @id @default(uuid())
+  priorityId String
+  priority   Priority @relation(fields: [priorityId], references: [id])
+  // status luu String, gia tri hop le duoc dinh nghia trong workflow_definitions
+  status     String   @default("NEW")
+  // ...
+}
+```
+
+## Cac Bang Config Bat Buoc Co Trong Seed
+
+```typescript
+// prisma/seed.ts
+// Chay: npx prisma db seed
+// Thu tu seed phai dung: Permissions -> Roles -> RolePermissions -> Config tables -> Users
+
+async function main() {
+  await seedPermissions();      // 1. permissions truoc
+  await seedRoles();            // 2. roles
+  await seedRolePermissions();  // 3. lien ket role <-> permission
+  await seedPriorities();       // 4. bang config nghiep vu
+  await seedImpactLevels();
+  await seedUrgencyLevels();
+  await seedImpactUrgencyMatrix();
+  await seedWorkflowDefinitions();  // 5. state machine
+  await seedSLAPolicies();          // 6. SLA rules
+  await seedApprovalPolicies();     // 7. approval rules
+  await seedNotificationTemplates();// 8. template thong bao
+  await seedOrgUnits();             // 9. to chuc
+  await seedUsers();                // 10. users sau cung
+}
+```
+
+## Migration Rules
+- Moi PR chi duoc co toi da 1 file migration moi
+- Ten migration mo ta ro: `add_sla_warning_threshold_to_sla_policies`
+- KHONG sua migration da chay tren bat ky moi truong nao
+- Truoc khi merge: chay `prisma migrate diff` de kiem tra khong co breaking change
+
+## Index Strategy
+```prisma
+// Cac field bat buoc phai co index
+@@index([status])              // filter theo status
+@@index([priorityId])          // filter theo priority
+@@index([assignedUserId])      // lay ticket cua toi
+@@index([assignedGroupId])     // lay ticket cua nhom
+@@index([sla_due_at])          // SLA scheduler query
+@@index([createdAt])           // sort mac dinh
+@@index([status, priorityId])  // filter ket hop pho bien
+```
+
+## Audit Log — Bat Buoc
+Moi write operation quan trong phai ghi audit log trong cung 1 transaction:
+```typescript
+return this.prisma.$transaction(async (tx) => {
+  const updated = await tx.incident.update({ ... });
+
+  await tx.auditLog.create({
+    data: {
+      entityType: 'INCIDENT',
+      entityId:   incidentId,
+      action:     'STATUS_CHANGED',
+      oldValue:   { status: fromStatus },
+      newValue:   { status: toStatus },
+      actorId,
+      note,
+      createdAt:  new Date(),
+    },
+  });
+
+  return updated;
+});
+// Neu audit log fail -> toan bo transaction rollback -> du lieu luan nhat quan
+```

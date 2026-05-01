@@ -1,0 +1,325 @@
+---
+description: Dynamic business configuration - all rules stored in DB
+globs: ["backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Dynamic Business Configuration
+
+## Triet Ly
+Moi gia tri nghiep vu la du lieu, khong phai code:
+- Trang thai (status) va cac chuyen tiep hop le -> `WorkflowConfig`
+- Nguong SLA theo priority -> `SlaRule`
+- Quy tac phan loai uu tien -> `PriorityMatrix`
+- So phieu CAB can thiet -> `ApprovalConfig`
+- Kenh thong bao theo su kien -> `NotificationRule`
+
+## 1. Workflow Config - Trang Thai Dong
+
+```prisma
+model WorkflowConfig {
+  id            String   @id @default(uuid())
+  entity_type   String                        // "INCIDENT" | "CHANGE"
+  from_status   String                        // trang thai nguon
+  to_status     String                        // trang thai dich
+  // Permission can de thuc hien chuyen tiep nay
+  required_permission  String                 // vd: "incident:resolve"
+  // Dieu kien them (optional, JSON)
+  conditions    Json?
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+
+  @@unique([entity_type, from_status, to_status])
+  @@map("workflow_configs")
+}
+```
+
+```typescript
+@Injectable()
+export class WorkflowService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CacheService,
+    private readonly permissionService: PermissionService,
+  ) {}
+
+  /**
+   * Lay danh sach chuyen tiep hop le tu DB cho entity va trang thai hien tai.
+   * Ket qua duoc cache 10 phut vi thay doi it.
+   */
+  async getAllowedTransitions(entityType: string, fromStatus: string): Promise<WorkflowConfig[]> {
+    const cacheKey = `workflow:${entityType}:${fromStatus}`;
+    const cached = await this.cache.get<WorkflowConfig[]>(cacheKey);
+    if (cached) return cached;
+
+    const transitions = await this.prisma.workflowConfig.findMany({
+      where: { entity_type: entityType, from_status: fromStatus, is_active: true },
+    });
+
+    await this.cache.set(cacheKey, transitions, 600);
+    return transitions;
+  }
+
+  /**
+   * Kiem tra user co duoc phep chuyen sang trang thai moi khong.
+   * Ket hop check workflow config + RBAC permission.
+   */
+  async assertCanTransition(
+    entityType: string,
+    fromStatus: string,
+    toStatus: string,
+    userId: string,
+  ): Promise<void> {
+    const transitions = await this.getAllowedTransitions(entityType, fromStatus);
+    const match = transitions.find(t => t.to_status === toStatus);
+
+    if (!match) {
+      throw new BadRequestException({
+        code: 'WF_001',
+        message: `Khong the chuyen tu "${fromStatus}" sang "${toStatus}"`,
+      });
+    }
+
+    const canDo = await this.permissionService.hasPermission(
+      userId,
+      entityType.toLowerCase(),
+      match.required_permission.split(':')[1],
+    );
+
+    if (!canDo) {
+      throw new ForbiddenException({
+        code: 'WF_002',
+        message: `Ban khong co quyen chuyen sang trang thai "${toStatus}"`,
+      });
+    }
+  }
+}
+```
+
+## 2. SLA Rules - Nguong Thoi Gian Dong
+
+```prisma
+model SlaRule {
+  id                    String   @id @default(uuid())
+  entity_type           String                        // "INCIDENT"
+  priority_code         String                        // doc tu PriorityConfig, khong hardcode
+  response_minutes      Int                           // thoi gian phan hoi (phut lam viec)
+  resolution_minutes    Int                           // thoi gian xu ly (phut lam viec)
+  escalate_after_minutes Int                          // leo thang sau bao lau
+  warning_threshold_pct Int      @default(80)         // canh bao khi dat X% thoi gian
+  is_active             Boolean  @default(true)
+  updated_at            DateTime @updatedAt
+
+  @@unique([entity_type, priority_code])
+  @@map("sla_rules")
+}
+```
+
+```typescript
+@Injectable()
+export class SlaService {
+  /**
+   * Lay SLA rule tu DB theo entity type va priority.
+   * KHONG hardcode bat ky nguong nao trong code.
+   */
+  async getRuleByPriority(entityType: string, priorityCode: string): Promise<SlaRule> {
+    const cacheKey = `sla_rule:${entityType}:${priorityCode}`;
+    const cached = await this.cache.get<SlaRule>(cacheKey);
+    if (cached) return cached;
+
+    const rule = await this.prisma.slaRule.findFirst({
+      where: { entity_type: entityType, priority_code: priorityCode, is_active: true },
+    });
+
+    if (!rule) throw new NotFoundException(`Khong tim thay SLA rule cho ${entityType}:${priorityCode}`);
+
+    await this.cache.set(cacheKey, rule, 600);
+    return rule;
+  }
+
+  /**
+   * Tinh thoi diem het han SLA dua tren rule lay tu DB.
+   * Tinh theo gio lam viec, loai ngay nghi le.
+   */
+  async calculateDueAt(entityType: string, priorityCode: string, from: Date): Promise<Date> {
+    const rule = await this.getRuleByPriority(entityType, priorityCode);
+    return this.addWorkingMinutes(from, rule.resolution_minutes);
+  }
+}
+```
+
+## 3. Priority Matrix - Dong
+
+```prisma
+model PriorityConfig {
+  id           String   @id @default(uuid())
+  entity_type  String                         // "INCIDENT"
+  impact_code  String                         // "HIGH" | "MEDIUM" | "LOW" (nhung doc tu DB)
+  urgency_code String
+  result_code  String                         // priority output: "P1", "P2"... (doc tu DB)
+  is_active    Boolean  @default(true)
+
+  @@unique([entity_type, impact_code, urgency_code])
+  @@map("priority_configs")
+}
+
+// Bang tra cuu cac gia tri impact/urgency/priority co the co
+model LookupValue {
+  id         String  @id @default(uuid())
+  group_code String                          // "IMPACT_LEVEL" | "URGENCY_LEVEL" | "PRIORITY"
+  code       String
+  label      String                          // Nhan hien thi (co the co dau)
+  order_index Int    @default(0)             // Thu tu hien thi
+  metadata   Json?                           // Cau hinh them neu can
+  is_active  Boolean @default(true)
+
+  @@unique([group_code, code])
+  @@map("lookup_values")
+}
+```
+
+```typescript
+/**
+ * Tinh priority dua tren matrix lay tu DB.
+ * Neu chua co config phu hop, tra ve priority mac dinh (cau hinh trong DB).
+ */
+async calculatePriority(entityType: string, impactCode: string, urgencyCode: string): Promise<string> {
+  const config = await this.prisma.priorityConfig.findFirst({
+    where: { entity_type: entityType, impact_code: impactCode, urgency_code: urgencyCode, is_active: true },
+  });
+
+  if (!config) {
+    // Fallback ve priority mac dinh lay tu cau hinh he thong
+    const defaultPriority = await this.systemConfigService.get('DEFAULT_PRIORITY');
+    return defaultPriority ?? 'P4';
+  }
+
+  return config.result_code;
+}
+```
+
+## 4. Approval Config - So Phieu Dong
+
+```prisma
+model ApprovalConfig {
+  id              String   @id @default(uuid())
+  entity_type     String                          // "CHANGE"
+  change_type_code String                         // doc tu LookupValue, khong hardcode
+  // Permission cua nguoi duoc phep vote
+  approver_permission String                      // vd: "change:approve"
+  min_approvals   Int                             // so phieu dong y toi thieu
+  min_rejections  Int                             // so phieu tu choi toi thieu de reject
+  is_active       Boolean  @default(true)
+
+  @@unique([entity_type, change_type_code])
+  @@map("approval_configs")
+}
+```
+
+```typescript
+/**
+ * Kiem tra ket qua bau phieu dua tren config lay tu DB.
+ * KHONG hardcode "can 3/5 phieu" hay "EMERGENCY chi can 1 phieu".
+ */
+async evaluateApproval(entityType: string, changeTypeCode: string, approvals: Approval[]): Promise<'APPROVED' | 'REJECTED' | 'PENDING'> {
+  const config = await this.prisma.approvalConfig.findFirst({
+    where: { entity_type: entityType, change_type_code: changeTypeCode, is_active: true },
+  });
+
+  if (!config) throw new NotFoundException(`Khong co approval config cho ${changeTypeCode}`);
+
+  const approvedCount = approvals.filter(a => a.vote === 'APPROVE').length;
+  const rejectedCount = approvals.filter(a => a.vote === 'REJECT').length;
+
+  if (approvedCount >= config.min_approvals) return 'APPROVED';
+  if (rejectedCount >= config.min_rejections) return 'REJECTED';
+  return 'PENDING';
+}
+```
+
+## 5. Notification Rule - Dong
+
+```prisma
+model NotificationRule {
+  id              String   @id @default(uuid())
+  event_code      String                          // vd: "INCIDENT_ASSIGNED"
+  // Permission cua nguoi nhan thong bao
+  recipient_permission String                     // vd: "incident:read"
+  // Kenh gui: EMAIL | IN_APP | WEBHOOK
+  channel         String
+  template_code   String                          // ma template email/notification
+  is_active       Boolean  @default(true)
+
+  @@map("notification_rules")
+}
+```
+
+```typescript
+/**
+ * Gui thong bao dua tren rule lay tu DB.
+ * He thong tu tim nguoi nhan bang cach check permission.
+ */
+async notify(eventCode: string, context: NotificationContext): Promise<void> {
+  const rules = await this.prisma.notificationRule.findMany({
+    where: { event_code: eventCode, is_active: true },
+  });
+
+  for (const rule of rules) {
+    // Tim tat ca user co permission nhan thong bao nay
+    const recipients = await this.findUsersByPermission(rule.recipient_permission, context);
+    await this.sendViaChannel(rule.channel, rule.template_code, recipients, context);
+  }
+}
+```
+
+## 6. System Config - Cau Hinh Chung
+
+```prisma
+model SystemConfig {
+  key         String   @id                   // vd: "DEFAULT_PRIORITY", "MAX_ESCALATION_LEVEL"
+  value       String
+  description String?
+  updated_at  DateTime @updatedAt
+  updated_by  String?
+
+  @@map("system_configs")
+}
+```
+
+```typescript
+@Injectable()
+export class SystemConfigService {
+  /** Lay cau hinh he thong, cache 10 phut */
+  async get(key: string): Promise<string | null> {
+    const cacheKey = `sys_config:${key}`;
+    const cached = await this.cache.get<string>(cacheKey);
+    if (cached !== undefined) return cached;
+
+    const config = await this.prisma.systemConfig.findUnique({ where: { key } });
+    const value = config?.value ?? null;
+    await this.cache.set(cacheKey, value, 600);
+    return value;
+  }
+
+  async getNumber(key: string, fallback: number): Promise<number> {
+    const val = await this.get(key);
+    return val ? parseInt(val, 10) : fallback;
+  }
+}
+```
+
+## Cache Invalidation Khi Config Thay Doi
+```typescript
+// Sau khi Admin cap nhat bat ky config nao -> xoa cache lien quan
+async onWorkflowConfigUpdated(entityType: string, fromStatus: string) {
+  await this.cache.del(`workflow:${entityType}:${fromStatus}`);
+}
+
+async onSlaRuleUpdated(entityType: string, priorityCode: string) {
+  await this.cache.del(`sla_rule:${entityType}:${priorityCode}`);
+}
+
+async onSystemConfigUpdated(key: string) {
+  await this.cache.del(`sys_config:${key}`);
+}
+```

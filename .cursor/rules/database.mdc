@@ -1,0 +1,101 @@
+---
+description: Database and Prisma rules
+globs: ["backend/prisma/**/*", "backend/src/**/*.ts"]
+alwaysApply: false
+---
+
+# Database Rules
+
+## Schema Conventions
+- Ten bang: PascalCase -> map sang snake_case voi `@@map`
+- Ten column: snake_case
+- Bat buoc: `id` (UUID), `created_at`, `updated_at`
+- Khoa ngoai: `{bang_lien_ket}_id`
+- Gia tri phan loai: luu `code` string tu `LookupValue`, KHONG dung Prisma enum co dinh
+
+```prisma
+// DUNG - luu code string, doc tu LookupValue
+model Incident {
+  priority_code  String    // "P1", "P2" - doc tu DB, khong co dinh
+  status_code    String    // "NEW", "RESOLVED" - doc tu DB
+  impact_code    String
+  urgency_code   String
+  ...
+}
+
+// SAI - enum co dinh trong schema
+model Incident {
+  priority  Priority  // SAI: enum Prisma = hardcode
+  status    IncidentStatus  // SAI
+}
+```
+
+## LookupValue - Bang Tra Cuu Trung Tam
+```prisma
+// Tat ca gia tri phan loai deu luu day
+model LookupValue {
+  id          String  @id @default(uuid())
+  group_code  String  // "INCIDENT_STATUS" | "PRIORITY" | "IMPACT_LEVEL" | "CHANGE_TYPE"
+  code        String  // gia tri luu vao bang chinh
+  label       String  // nhan hien thi co dau
+  order_index Int     @default(0)
+  metadata    Json?   // cau hinh them (mau sac badge, icon...)
+  is_active   Boolean @default(true)
+
+  @@unique([group_code, code])
+  @@map("lookup_values")
+}
+```
+
+## Index
+```prisma
+// Index cac field thuong filter/sort
+@@index([status_code])
+@@index([priority_code])
+@@index([assigned_user_id])
+@@index([sla_due_at])
+@@index([created_at])
+```
+
+## Migration Rules
+- Moi thay doi schema -> migration moi, KHONG sua migration cu
+- Ten migration: mo ta ro `add_scope_to_user_roles`
+- Backup DB truoc khi apply tren production
+
+## Query Optimization
+```typescript
+// DUNG - select field can thiet, pagination, parallel count
+const [incidents, total] = await Promise.all([
+  this.prisma.incident.findMany({
+    where: filters,
+    select: {
+      id: true, ticket_no: true, title: true,
+      status_code: true, priority_code: true, sla_due_at: true,
+      assignedUser: { select: { id: true, name: true } },
+    },
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+    orderBy: { created_at: 'desc' },
+  }),
+  this.prisma.incident.count({ where: filters }),
+]);
+
+// SAI
+const incidents = await this.prisma.incident.findMany(); // khong select, khong pagination
+```
+
+## Audit Log - Bat Buoc
+```typescript
+// Ghi trong cung transaction voi thao tac chinh
+await tx.auditLog.create({
+  data: {
+    entity_type: 'INCIDENT',
+    entity_id:   incidentId,
+    action:      'STATUS_CHANGED',
+    old_value:   JSON.stringify({ status: oldStatus }),
+    new_value:   JSON.stringify({ status: newStatus }),
+    actor_id:    actorId,
+    note:        lyDoThayDoi,
+  }
+});
+```

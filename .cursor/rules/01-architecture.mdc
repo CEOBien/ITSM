@@ -1,0 +1,130 @@
+---
+description: Business Architecture tong the cua he thong Mini ITSM
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# Business Architecture
+
+## Nguyen Tac Cot Loi
+Moi gia tri nghiep vu (status, priority, role, permission, SLA threshold, approval rule...)
+deu phai duoc doc tu DATABASE hoac CONFIG SERVICE.
+KHONG BAO GIO hardcode gia tri nghiep vu vao code.
+
+```
+# SAI - fix cung
+if (user.role === 'L1_AGENT') { ... }
+if (priority === 'P1' && hours > 4) { ... }
+const CAB_REQUIRED_VOTES = 3;
+
+# DUNG - doc tu config
+const rule = await slaService.getRuleByPriority(priority);
+if (hours > rule.resolutionHours) { ... }
+const policy = await changeService.getApprovalPolicy(change.type);
+if (approvedCount >= policy.minApprovals) { ... }
+```
+
+## 4 Tang Nghiep Vu
+
+```
+┌─────────────────────────────────────────────────┐
+│  PRESENTATION LAYER                             │
+│  NextJS App Router — hien thi, tuong tac        │
+├─────────────────────────────────────────────────┤
+│  APPLICATION LAYER                              │
+│  Use Cases — dieu phoi nghiep vu, khong co      │
+│  business rule truc tiep                        │
+├─────────────────────────────────────────────────┤
+│  DOMAIN LAYER  ← Business rules song o day      │
+│  Entities, Value Objects, Domain Services       │
+│  State Machine, Policy, Rule Engine             │
+├─────────────────────────────────────────────────┤
+│  INFRASTRUCTURE LAYER                           │
+│  Prisma, Redis, BullMQ, Email, WebSocket        │
+└─────────────────────────────────────────────────┘
+```
+
+## Business Domain Objects
+
+### WorkflowDefinition (luu trong DB)
+Dinh nghia cac trang thai va phep chuyen trang thai hop le.
+KHONG hardcode state machine trong code — doc tu bang `workflow_definitions`.
+
+```typescript
+// Bang workflow_definitions (luu trong DB)
+// entity_type | from_status | to_status | required_role_ids | conditions
+// INCIDENT    | NEW         | IN_PROGRESS | [id_L1, id_L2]  | null
+// INCIDENT    | IN_PROGRESS | RESOLVED    | [id_L2]          | null
+// CHANGE      | SUBMITTED   | APPROVED    | null             | min_approvals_met
+
+interface WorkflowTransition {
+  id:                string;
+  entityType:        EntityType;   // INCIDENT | CHANGE
+  fromStatus:        string;
+  toStatus:          string;
+  requiredRoleIds:   string[];     // rong = ai cung duoc (neu co quyen)
+  conditionFn:       string | null; // ten function kiem tra dieu kien dong
+  notifyEventKey:    string | null; // key cua NotificationTemplate can gui
+}
+```
+
+### SLAPolicy (luu trong DB)
+```typescript
+// Bang sla_policies — admin co the sua qua UI, khong can deploy lai
+interface SLAPolicy {
+  id:                string;
+  name:              string;
+  priority:          string;        // tham chieu Priority config, khong enum
+  responseMinutes:   number;
+  resolutionMinutes: number;
+  escalateAfterMinutes: number;
+  warningBeforeMinutes: number;     // gui canh bao truoc bao nhieu phut
+  businessHoursOnly: boolean;
+  businessHoursConfig: BusinessHoursConfig; // { start, end, workDays, holidays }
+}
+```
+
+### ApprovalPolicy (luu trong DB)
+```typescript
+// Bang approval_policies — so phieu can thiet co the thay doi theo nghiep vu
+interface ApprovalPolicy {
+  id:             string;
+  entityType:     EntityType;
+  changeType:     string;       // STANDARD | NORMAL | EMERGENCY
+  minApprovals:   number;       // so phieu dong y toi thieu
+  minRejections:  number;       // so phieu tu choi de reject luon
+  autoApprove:    boolean;      // STANDARD: true
+  approverGroupId: string | null; // nhom nao duoc vote (null = lay tu CAB config)
+  timeoutHours:   number | null;  // qua gio nay khong vote = tu dong reject/approve?
+  timeoutAction:  'APPROVE' | 'REJECT' | null;
+}
+```
+
+## Module Boundaries
+Cac module KHONG duoc import truc tiep service cua nhau.
+Giao tiep qua: Events (NestJS EventEmitter) hoac shared Interface.
+
+```
+incident/  --event--> notification/
+incident/  --event--> audit-log/
+incident/  --event--> sla/
+change/    --event--> notification/
+change/    --event--> audit-log/
+
+# SAI
+@Injectable()
+export class IncidentService {
+  constructor(private notificationService: NotificationService) {} // IMPORT TRUC TIEP = SAI
+}
+
+# DUNG
+@Injectable()
+export class IncidentService {
+  constructor(private eventEmitter: EventEmitter2) {}
+
+  async resolve(id: string) {
+    // ...
+    this.eventEmitter.emit('incident.resolved', new IncidentResolvedEvent(incident));
+  }
+}
+```
