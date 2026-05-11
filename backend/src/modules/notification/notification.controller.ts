@@ -12,25 +12,25 @@ export class NotificationController {
   constructor(private readonly notificationService: NotificationService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lay danh sach notification cua toi' })
+  @ApiOperation({ summary: 'Lấy danh sách thông báo của tôi' })
   getMyNotifications(@CurrentUser() user: AuthUser, @Query() pagination: PaginationDto) {
     return this.notificationService.getUserNotifications(user.id, pagination);
   }
 
   @Get('unread-count')
-  @ApiOperation({ summary: 'Dem so notification chua doc' })
+  @ApiOperation({ summary: 'Đếm số thông báo chưa đọc' })
   getUnreadCount(@CurrentUser() user: AuthUser) {
     return this.notificationService.getUnreadCount(user.id);
   }
 
   @Patch(':id/read')
-  @ApiOperation({ summary: 'Danh dau notification da doc' })
+  @ApiOperation({ summary: 'Đánh dấu thông báo đã đọc' })
   markAsRead(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.notificationService.markAsRead(id, user.id);
   }
 
   @Patch('read-all')
-  @ApiOperation({ summary: 'Danh dau tat ca notification da doc' })
+  @ApiOperation({ summary: 'Đánh dấu tất cả thông báo đã đọc' })
   markAllAsRead(@CurrentUser() user: AuthUser) {
     return this.notificationService.markAllAsRead(user.id);
   }

@@ -4,14 +4,14 @@ import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({ example: 'admin@bank.com' })
-  @IsEmail({}, { message: 'Email khong dung dinh dang' })
+  @IsEmail({}, { message: 'Email không đúng định dạng' })
   @Transform(({ value }) => (value as string)?.trim().toLowerCase())
   email: string = '';
 
   @ApiProperty({ example: 'Admin@123456' })
   @IsString()
   @IsNotEmpty()
-  @MinLength(6, { message: 'Mat khau toi thieu 6 ky tu' })
+  @MinLength(6, { message: 'Mật khẩu tối thiểu 6 ký tự' })
   password: string = '';
 }
 

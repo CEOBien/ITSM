@@ -40,8 +40,8 @@ export declare class AuthService {
     }>;
     validatePayload(payload: JwtPayload): Promise<{
         id: string;
-        orgUnitId: string | null;
         email: string;
         fullName: string;
+        orgUnitId: string | null;
     } | null>;
 }

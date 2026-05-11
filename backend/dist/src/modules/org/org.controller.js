@@ -34,21 +34,21 @@ let OrgController = class OrgController {
 exports.OrgController = OrgController;
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Lay danh sach don vi to chuc' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy danh sách đơn vị tổ chức' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], OrgController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)('tree'),
-    (0, swagger_1.ApiOperation)({ summary: 'Lay cay to chuc phan cap' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy cây tổ chức phân cấp' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], OrgController.prototype, "getTree", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Lay chi tiet don vi' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy chi tiết đơn vị' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),

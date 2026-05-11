@@ -80,7 +80,7 @@ export class AssignmentGroupController {
 
   @Delete(':id/members/:userId')
   @RequirePermission('config', 'rbac')
-  @ApiOperation({ summary: 'Xoá thành viên khỏi nhóm' })
+  @ApiOperation({ summary: 'Xóa thành viên khỏi nhóm' })
   removeMember(@Param('id') id: string, @Param('userId') userId: string) {
     return this.service.removeMember(id, userId);
   }

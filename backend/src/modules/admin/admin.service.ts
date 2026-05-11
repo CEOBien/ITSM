@@ -151,7 +151,7 @@ export class AdminService {
   async deleteRole(id: string) {
     const role = await this.prisma.role.findUnique({ where: { id } });
     if (!role) throw new NotFoundException('Role không tồn tại');
-    if (role.isSystem) throw new BadRequestException('Không thể xoá role hệ thống');
+    if (role.isSystem) throw new BadRequestException('Không thể xóa role hệ thống');
     return this.prisma.role.delete({ where: { id } });
   }
 

@@ -27,8 +27,8 @@ export declare class AdminController {
     }>;
     getSlaRules(): Promise<{
         id: string;
-        updatedAt: Date;
         isActive: boolean;
+        updatedAt: Date;
         entityType: string;
         priorityCode: string;
         responseMinutes: number;
@@ -42,8 +42,8 @@ export declare class AdminController {
     }[]>;
     updateSlaRule(id: string, data: Record<string, unknown>): Promise<{
         id: string;
-        updatedAt: Date;
         isActive: boolean;
+        updatedAt: Date;
         entityType: string;
         priorityCode: string;
         responseMinutes: number;
@@ -92,8 +92,8 @@ export declare class AdminController {
     }>;
     getLookupValues(groupCode?: string): Promise<{
         id: string;
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         label: string;
         groupCode: string;
         orderIndex: number;
@@ -102,8 +102,8 @@ export declare class AdminController {
     }[]>;
     createLookupValue(data: Parameters<AdminService['createLookupValue']>[0]): Promise<{
         id: string;
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         label: string;
         groupCode: string;
         orderIndex: number;
@@ -118,8 +118,8 @@ export declare class AdminController {
             permission: {
                 id: string;
                 description: string | null;
-                action: string;
                 resource: string;
+                action: string;
                 scope: string;
             };
         } & {
@@ -128,16 +128,16 @@ export declare class AdminController {
         })[];
     } & {
         id: string;
-        description: string | null;
         name: string;
         code: string;
+        description: string | null;
         isSystem: boolean;
     })[]>;
     getPermissions(): Promise<{
         id: string;
         description: string | null;
-        action: string;
         resource: string;
+        action: string;
         scope: string;
     }[]>;
     createRole(body: {
@@ -146,9 +146,9 @@ export declare class AdminController {
         description?: string;
     }): Promise<{
         id: string;
-        description: string | null;
         name: string;
         code: string;
+        description: string | null;
         isSystem: boolean;
     }>;
     updateRole(id: string, body: {
@@ -156,16 +156,16 @@ export declare class AdminController {
         description?: string;
     }): Promise<{
         id: string;
-        description: string | null;
         name: string;
         code: string;
+        description: string | null;
         isSystem: boolean;
     }>;
     deleteRole(id: string): Promise<{
         id: string;
-        description: string | null;
         name: string;
         code: string;
+        description: string | null;
         isSystem: boolean;
     }>;
     setRolePermissions(id: string, body: {
@@ -175,8 +175,8 @@ export declare class AdminController {
             permission: {
                 id: string;
                 description: string | null;
-                action: string;
                 resource: string;
+                action: string;
                 scope: string;
             };
         } & {
@@ -185,21 +185,21 @@ export declare class AdminController {
         })[];
     } & {
         id: string;
-        description: string | null;
         name: string;
         code: string;
+        description: string | null;
         isSystem: boolean;
     }) | null>;
     getNotificationTemplates(): Promise<{
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         channel: string;
         subjectTemplate: string | null;
         bodyTemplate: string;
     }[]>;
     updateNotificationTemplate(code: string, data: Record<string, unknown>): Promise<{
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         channel: string;
         subjectTemplate: string | null;
         bodyTemplate: string;

@@ -26,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!user) {
       throw new UnauthorizedException({
         code: 'AUTH_001',
-        message: 'Token khong hop le',
+        message: 'Token không hợp lệ',
       });
     }
     return user;

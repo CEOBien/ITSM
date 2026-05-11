@@ -22,7 +22,7 @@ class LoginDto {
 exports.LoginDto = LoginDto;
 __decorate([
     (0, swagger_1.ApiProperty)({ example: 'admin@bank.com' }),
-    (0, class_validator_1.IsEmail)({}, { message: 'Email khong dung dinh dang' }),
+    (0, class_validator_1.IsEmail)({}, { message: 'Email không đúng định dạng' }),
     (0, class_transformer_1.Transform)(({ value }) => value?.trim().toLowerCase()),
     __metadata("design:type", String)
 ], LoginDto.prototype, "email", void 0);
@@ -30,7 +30,7 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: 'Admin@123456' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.MinLength)(6, { message: 'Mat khau toi thieu 6 ky tu' }),
+    (0, class_validator_1.MinLength)(6, { message: 'Mật khẩu tối thiểu 6 ký tự' }),
     __metadata("design:type", String)
 ], LoginDto.prototype, "password", void 0);
 class RefreshTokenDto {

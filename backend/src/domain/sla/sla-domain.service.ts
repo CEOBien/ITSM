@@ -31,7 +31,7 @@ export class SlaDomainService {
 
     if (!rule) {
       throw new NotFoundException(
-        `Khong tim thay SLA rule cho ${entityType}:${priorityCode}`,
+        `Không tìm thấy quy tắc SLA cho ${entityType}:${priorityCode}`,
       );
     }
 

@@ -30,7 +30,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateAssignmentGroupDto.prototype, "name", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'SD_L1', description: 'Ma nhom — backend se chuan hoa IN HOA' }),
+    (0, swagger_1.ApiProperty)({ example: 'SD_L1', description: 'Mã nhóm — backend sẽ chuẩn hóa IN HOA' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MaxLength)(64),
@@ -46,7 +46,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateAssignmentGroupDto.prototype, "description", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Hop thu nhom (tuy chon)' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Hộp thư nhóm (tùy chọn)' }),
     (0, class_transformer_1.Transform)(emptyToUndefined),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsEmail)(),
@@ -82,7 +82,7 @@ class AddMemberDto {
 }
 exports.AddMemberDto = AddMemberDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'UUID nguoi dung can them vao nhom' }),
+    (0, swagger_1.ApiProperty)({ description: 'UUID người dùng cần thêm vào nhóm' }),
     (0, class_transformer_1.Transform)(({ value }) => (typeof value === 'string' ? value.trim() : value)),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)

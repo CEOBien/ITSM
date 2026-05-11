@@ -35,8 +35,17 @@ let KnowledgeController = class KnowledgeController {
     deleteCategory(id) {
         return this.knowledgeService.deleteCategory(id);
     }
-    findAll(filters, user) {
-        return this.knowledgeService.findAll(filters, user ? 'author' : 'reader');
+    async findAll(filters, user) {
+        let viewerRole = 'reader';
+        if (user) {
+            const permissions = await this.knowledgeService.getUserPermissions(user.id);
+            const canReview = permissions.has('knowledge:review:all') || permissions.has('knowledge:review:group');
+            const canManage = permissions.has('knowledge:manage:all');
+            const canWrite = permissions.has('knowledge:write:all') || permissions.has('knowledge:write:group');
+            if (canReview || canManage || canWrite)
+                viewerRole = 'author';
+        }
+        return this.knowledgeService.findAll(filters, viewerRole);
     }
     create(dto, user) {
         return this.knowledgeService.create(dto, user.id);
@@ -91,7 +100,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('categories/:id'),
     (0, require_permission_decorator_1.RequirePermission)('knowledge', 'manage'),
-    (0, swagger_1.ApiOperation)({ summary: 'Xoá danh mục (chỉ khi không còn bài viết)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Xóa danh mục (chỉ khi không còn bài viết)' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
@@ -105,7 +114,7 @@ __decorate([
     __param(1, (0, current_user_decorator_1.CurrentUser)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [knowledge_dto_1.ArticleFilterDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], KnowledgeController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(),
@@ -149,7 +158,7 @@ __decorate([
 ], KnowledgeController.prototype, "update", null);
 __decorate([
     (0, common_1.Post)(':id/transition'),
-    (0, require_permission_decorator_1.RequirePermission)('knowledge', 'review'),
+    (0, require_permission_decorator_1.RequirePermission)('knowledge', 'write'),
     (0, swagger_1.ApiOperation)({ summary: 'Chuyển trạng thái bài viết (DRAFT → REVIEW → PUBLISHED → ARCHIVED)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),

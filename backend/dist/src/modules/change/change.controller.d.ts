@@ -15,11 +15,15 @@ export declare class ChangeController {
         }[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -27,10 +31,6 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>>;
     create(dto: CreateChangeDto, user: AuthUser): Promise<{
         creator: {
@@ -39,11 +39,15 @@ export declare class ChangeController {
         };
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -51,10 +55,6 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     getCalendar(from: string, to: string, user: AuthUser): Promise<({
         orgUnit: {
@@ -67,11 +67,15 @@ export declare class ChangeController {
         };
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -79,10 +83,6 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     })[]>;
     findOne(id: string, user: AuthUser): Promise<{
         comments: ({
@@ -92,11 +92,11 @@ export declare class ChangeController {
             };
         } & {
             id: string;
+            content: string;
             createdAt: Date;
             updatedAt: Date;
-            changeId: string;
             userId: string;
-            content: string;
+            changeId: string;
         })[];
         orgUnit: {
             id: string;
@@ -115,19 +115,23 @@ export declare class ChangeController {
         } & {
             id: string;
             createdAt: Date;
-            changeId: string;
             userId: string;
-            vote: string | null;
             comment: string | null;
+            changeId: string;
+            vote: string | null;
             votedAt: Date | null;
         })[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -135,19 +139,19 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     getAvailableActions(id: string, user: AuthUser): Promise<ChangeAvailableActionDto[]>;
     update(id: string, dto: UpdateChangeDto, user: AuthUser): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -155,18 +159,18 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     submit(id: string, user: AuthUser): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -174,10 +178,6 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     vote(id: string, dto: VoteChangeDto, user: AuthUser): Promise<{
         comments: ({
@@ -187,11 +187,11 @@ export declare class ChangeController {
             };
         } & {
             id: string;
+            content: string;
             createdAt: Date;
             updatedAt: Date;
-            changeId: string;
             userId: string;
-            content: string;
+            changeId: string;
         })[];
         orgUnit: {
             id: string;
@@ -210,19 +210,23 @@ export declare class ChangeController {
         } & {
             id: string;
             createdAt: Date;
-            changeId: string;
             userId: string;
-            vote: string | null;
             comment: string | null;
+            changeId: string;
+            vote: string | null;
             votedAt: Date | null;
         })[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -230,18 +234,18 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     schedule(id: string, dto: ScheduleChangeDto, user: AuthUser): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -249,18 +253,18 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     implement(id: string, user: AuthUser): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -268,18 +272,18 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     complete(id: string, dto: CompleteChangeDto, user: AuthUser): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -287,10 +291,6 @@ export declare class ChangeController {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     addComment(id: string, dto: AddChangeCommentDto, user: AuthUser): Promise<{
         user: {
@@ -299,11 +299,11 @@ export declare class ChangeController {
         };
     } & {
         id: string;
+        content: string;
         createdAt: Date;
         updatedAt: Date;
-        changeId: string;
         userId: string;
-        content: string;
+        changeId: string;
     }>;
     getAuditLog(id: string, user: AuthUser): Promise<({
         actor: {
@@ -313,12 +313,12 @@ export declare class ChangeController {
     } & {
         id: string;
         createdAt: Date;
+        note: string | null;
         entityType: string;
-        entityId: string;
         action: string;
+        entityId: string;
         oldValue: import("@prisma/client/runtime/client").JsonValue | null;
         newValue: import("@prisma/client/runtime/client").JsonValue | null;
         actorId: string | null;
-        note: string | null;
     })[]>;
 }

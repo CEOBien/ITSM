@@ -37,7 +37,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateArticleDto.prototype, "summary", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Noi dung bai viet (Markdown)' }),
+    (0, swagger_1.ApiProperty)({ description: 'Nội dung bài viết (Markdown)' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)

@@ -57,7 +57,7 @@ export class ConditionRegistry {
       return new Date() <= incident.slaResolutionDue;
     });
 
-    this.logger.log(`Da dang ky ${this.registry.size} condition functions`);
+    this.logger.log(`Đã đăng ký ${this.registry.size} condition functions`);
   }
 
   register(name: string, fn: ConditionFn): void {
@@ -71,7 +71,7 @@ export class ConditionRegistry {
     const fn = this.registry.get(name);
     if (!fn) {
       throw new InternalServerErrorException(
-        `Condition function "${name}" chua duoc dang ky trong ConditionRegistry`,
+        `Condition function "${name}" chưa được đăng ký trong ConditionRegistry`,
       );
     }
     return fn(entity, actorId, this.prisma);

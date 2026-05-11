@@ -22,7 +22,7 @@ class PaginationDto {
 }
 exports.PaginationDto = PaginationDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'So trang (bat dau tu 1)', default: 1, minimum: 1 }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Số trang (bắt đầu từ 1)', default: 1, minimum: 1 }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsInt)(),
     (0, class_validator_1.Min)(1),
@@ -30,7 +30,7 @@ __decorate([
     __metadata("design:type", Number)
 ], PaginationDto.prototype, "page", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'So ban ghi moi trang', default: 20, minimum: 1, maximum: 100 }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Số bản ghi mỗi trang', default: 20, minimum: 1, maximum: 100 }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsInt)(),
     (0, class_validator_1.Min)(1),

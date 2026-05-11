@@ -25,7 +25,7 @@ class CreateIncidentDto {
 }
 exports.CreateIncidentDto = CreateIncidentDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Core Banking bi loi dang nhap' }),
+    (0, swagger_1.ApiProperty)({ example: 'Core Banking bị lỗi đăng nhập' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MaxLength)(255),
@@ -33,32 +33,32 @@ __decorate([
     __metadata("design:type", String)
 ], CreateIncidentDto.prototype, "title", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Nguoi dung khong the dang nhap vao he thong Core Banking tu 10h sang.' }),
+    (0, swagger_1.ApiProperty)({ example: 'Người dùng không thể đăng nhập vào hệ thống Core Banking từ 10h sáng.' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_transformer_1.Transform)(({ value }) => value?.trim()),
     __metadata("design:type", String)
 ], CreateIncidentDto.prototype, "description", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ma muc do anh huong (doc tu lookup_values GROUP=IMPACT_LEVEL)', example: 'HIGH' }),
+    (0, swagger_1.ApiProperty)({ description: 'Mã mức độ ảnh hưởng (đọc từ lookup_values GROUP=IMPACT_LEVEL)', example: 'HIGH' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateIncidentDto.prototype, "impactCode", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ma muc do khan cap (doc tu lookup_values GROUP=URGENCY_LEVEL)', example: 'HIGH' }),
+    (0, swagger_1.ApiProperty)({ description: 'Mã mức độ khẩn cấp (đọc từ lookup_values GROUP=URGENCY_LEVEL)', example: 'HIGH' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateIncidentDto.prototype, "urgencyCode", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ma danh muc su co (doc tu lookup_values GROUP=CATEGORY)', example: 'CORE_BANKING' }),
+    (0, swagger_1.ApiProperty)({ description: 'Mã danh mục sự cố (đọc từ lookup_values GROUP=CATEGORY)', example: 'CORE_BANKING' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateIncidentDto.prototype, "categoryCode", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID nhom duoc phan cong xu ly' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID nhóm được phân công xử lý' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
@@ -73,12 +73,12 @@ class AssignIncidentDto {
 }
 exports.AssignIncidentDto = AssignIncidentDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'UUID nhom duoc phan cong' }),
+    (0, swagger_1.ApiProperty)({ description: 'UUID nhóm được phân công' }),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], AssignIncidentDto.prototype, "assignedGroupId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID ca nhan duoc phan cong' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID cá nhân được phân công' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
@@ -97,13 +97,13 @@ class TransitionIncidentDto {
 }
 exports.TransitionIncidentDto = TransitionIncidentDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Trang thai moi muon chuyen den', example: 'IN_PROGRESS' }),
+    (0, swagger_1.ApiProperty)({ description: 'Trạng thái mới muốn chuyển đến', example: 'IN_PROGRESS' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], TransitionIncidentDto.prototype, "toStatus", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chu ly do chuyen trang thai' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chú lý do chuyển trạng thái' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(1000),
@@ -116,7 +116,7 @@ class ResolveIncidentDto {
 }
 exports.ResolveIncidentDto = ResolveIncidentDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ghi chu ket qua giai quyet' }),
+    (0, swagger_1.ApiProperty)({ description: 'Ghi chú kết quả giải quyết' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MaxLength)(2000),
@@ -126,7 +126,7 @@ class TakeIncidentDto {
 }
 exports.TakeIncidentDto = TakeIncidentDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chu khi tiep nhan xu ly' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chú khi tiếp nhận xử lý' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(500),
@@ -139,12 +139,12 @@ class TransferGroupDto {
 }
 exports.TransferGroupDto = TransferGroupDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'UUID nhom moi chuyen sang' }),
+    (0, swagger_1.ApiProperty)({ description: 'UUID nhóm mới chuyển sang' }),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], TransferGroupDto.prototype, "groupId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Ly do chuyen nhom' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Lý do chuyển nhóm' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(1000),
@@ -165,7 +165,7 @@ __decorate([
     __metadata("design:type", String)
 ], AddCommentDto.prototype, "content", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'True = ghi chu noi bo, user bao cao khong thay' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'True = ghi chú nội bộ, người báo cáo không thấy' }),
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Boolean)
 ], AddCommentDto.prototype, "isInternal", void 0);
@@ -181,11 +181,11 @@ __decorate([
     __metadata("design:type", String)
 ], AvailableActionDto.prototype, "type", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Trang thai dich khi type=TRANSITION hoac TAKE' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Trạng thái đích khi type=TRANSITION hoặc TAKE' }),
     __metadata("design:type", String)
 ], AvailableActionDto.prototype, "toStatus", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Nhan hien thi (lay tu workflow_config.label hoac dinh nghia san)' }),
+    (0, swagger_1.ApiProperty)({ description: 'Nhãn hiển thị (lấy từ workflow_config.label hoặc định nghĩa sẵn)' }),
     __metadata("design:type", String)
 ], AvailableActionDto.prototype, "label", void 0);
 class IncidentFilterDto extends pagination_dto_1.PaginationDto {

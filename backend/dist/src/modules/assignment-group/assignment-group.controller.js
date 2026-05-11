@@ -130,7 +130,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':id/members/:userId'),
     (0, require_permission_decorator_1.RequirePermission)('config', 'rbac'),
-    (0, swagger_1.ApiOperation)({ summary: 'Xoá thành viên khỏi nhóm' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Xóa thành viên khỏi nhóm' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('userId')),
     __metadata("design:type", Function),

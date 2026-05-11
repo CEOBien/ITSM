@@ -53,7 +53,7 @@ let ConditionRegistry = ConditionRegistry_1 = class ConditionRegistry {
                 return true;
             return new Date() <= incident.slaResolutionDue;
         });
-        this.logger.log(`Da dang ky ${this.registry.size} condition functions`);
+        this.logger.log(`Đã đăng ký ${this.registry.size} condition functions`);
     }
     register(name, fn) {
         this.registry.set(name, fn);
@@ -61,7 +61,7 @@ let ConditionRegistry = ConditionRegistry_1 = class ConditionRegistry {
     async evaluate(name, entity, actorId) {
         const fn = this.registry.get(name);
         if (!fn) {
-            throw new common_1.InternalServerErrorException(`Condition function "${name}" chua duoc dang ky trong ConditionRegistry`);
+            throw new common_1.InternalServerErrorException(`Condition function "${name}" chưa được đăng ký trong ConditionRegistry`);
         }
         return fn(entity, actorId, this.prisma);
     }

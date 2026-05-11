@@ -26,11 +26,15 @@ export declare class ChangeService {
         };
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -38,10 +42,6 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     findAll(filters: ChangeFilterDto, userId: string): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         creator: {
@@ -54,11 +54,15 @@ export declare class ChangeService {
         }[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -66,10 +70,6 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>>;
     findOne(id: string, userId?: string): Promise<{
         comments: ({
@@ -79,11 +79,11 @@ export declare class ChangeService {
             };
         } & {
             id: string;
+            content: string;
             createdAt: Date;
             updatedAt: Date;
-            changeId: string;
             userId: string;
-            content: string;
+            changeId: string;
         })[];
         orgUnit: {
             id: string;
@@ -102,19 +102,23 @@ export declare class ChangeService {
         } & {
             id: string;
             createdAt: Date;
-            changeId: string;
             userId: string;
-            vote: string | null;
             comment: string | null;
+            changeId: string;
+            vote: string | null;
             votedAt: Date | null;
         })[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -122,18 +126,18 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     update(id: string, dto: UpdateChangeDto, actorId: string): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -141,18 +145,18 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     submit(id: string, actorId: string): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -160,10 +164,6 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     vote(id: string, dto: VoteChangeDto, actorId: string): Promise<{
         comments: ({
@@ -173,11 +173,11 @@ export declare class ChangeService {
             };
         } & {
             id: string;
+            content: string;
             createdAt: Date;
             updatedAt: Date;
-            changeId: string;
             userId: string;
-            content: string;
+            changeId: string;
         })[];
         orgUnit: {
             id: string;
@@ -196,19 +196,23 @@ export declare class ChangeService {
         } & {
             id: string;
             createdAt: Date;
-            changeId: string;
             userId: string;
-            vote: string | null;
             comment: string | null;
+            changeId: string;
+            vote: string | null;
             votedAt: Date | null;
         })[];
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -216,18 +220,18 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     schedule(id: string, dto: ScheduleChangeDto, actorId: string): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -235,18 +239,18 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     implement(id: string, actorId: string): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -254,18 +258,18 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     complete(id: string, dto: CompleteChangeDto, actorId: string): Promise<{
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -273,10 +277,6 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     }>;
     addComment(changeId: string, dto: AddChangeCommentDto, userId: string): Promise<{
         user: {
@@ -285,11 +285,11 @@ export declare class ChangeService {
         };
     } & {
         id: string;
+        content: string;
         createdAt: Date;
         updatedAt: Date;
-        changeId: string;
         userId: string;
-        content: string;
+        changeId: string;
     }>;
     getAuditLog(changeId: string, userId: string): Promise<({
         actor: {
@@ -299,13 +299,13 @@ export declare class ChangeService {
     } & {
         id: string;
         createdAt: Date;
+        note: string | null;
         entityType: string;
-        entityId: string;
         action: string;
+        entityId: string;
         oldValue: Prisma.JsonValue | null;
         newValue: Prisma.JsonValue | null;
         actorId: string | null;
-        note: string | null;
     })[]>;
     getCalendar(from: string, to: string, userId: string): Promise<({
         orgUnit: {
@@ -318,11 +318,15 @@ export declare class ChangeService {
         };
     } & {
         id: string;
-        crNo: string;
-        title: string;
         description: string;
-        typeCode: string;
+        title: string;
         status: string;
+        createdAt: Date;
+        updatedAt: Date;
+        orgUnitId: string | null;
+        createdBy: string;
+        crNo: string;
+        typeCode: string;
         riskLevel: string;
         rollbackPlan: string;
         implementationPlan: string;
@@ -330,10 +334,6 @@ export declare class ChangeService {
         scheduledAt: Date | null;
         implementedAt: Date | null;
         completedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
-        orgUnitId: string | null;
-        createdBy: string;
     })[]>;
     private generateCrNo;
 }

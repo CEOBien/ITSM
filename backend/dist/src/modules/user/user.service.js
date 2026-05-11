@@ -60,13 +60,13 @@ let UserService = UserService_1 = class UserService {
             },
         });
         if (!user)
-            throw new common_1.NotFoundException('Nguoi dung khong ton tai');
+            throw new common_1.NotFoundException('Người dùng không tồn tại');
         return user;
     }
     async create(dto) {
         const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
         if (existing)
-            throw new common_1.ConflictException('Email da ton tai trong he thong');
+            throw new common_1.ConflictException('Email đã tồn tại trong hệ thống');
         const passwordHash = await bcrypt.hash(dto.password, 12);
         const user = await this.prisma.user.create({
             data: {

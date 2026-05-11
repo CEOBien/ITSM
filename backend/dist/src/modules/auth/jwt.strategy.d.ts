@@ -9,9 +9,9 @@ export declare class JwtStrategy extends JwtStrategy_base {
     constructor(config: ConfigService, authService: AuthService);
     validate(payload: JwtPayload): Promise<{
         id: string;
-        orgUnitId: string | null;
         email: string;
         fullName: string;
+        orgUnitId: string | null;
     }>;
 }
 export {};

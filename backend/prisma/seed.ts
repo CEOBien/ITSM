@@ -36,7 +36,7 @@ async function main() {
   await seedAssignmentGroups();
   await seedKnowledge();
 
-  console.log('✅ Seed hoan thanh!');
+  console.log('✅ Seed hoàn thành!');
 }
 
 // ============================================================
@@ -46,55 +46,56 @@ async function seedPermissions() {
   console.log('  -> Seeding permissions...');
 
   const permissions = [
-    // Incident
-    { resource: 'incident', action: 'create', scope: 'all', description: 'Tạo sự cố mới' },
-    { resource: 'incident', action: 'read', scope: 'own', description: 'Xem sự cố của mình' },
-    { resource: 'incident', action: 'read', scope: 'group', description: 'Xem sự cố trong nhóm' },
-    { resource: 'incident', action: 'read', scope: 'all', description: 'Xem tất cả sự cố' },
-    { resource: 'incident', action: 'update', scope: 'own', description: 'Cập nhật sự cố của mình' },
-    { resource: 'incident', action: 'update', scope: 'all', description: 'Cập nhật bất kỳ sự cố' },
-    { resource: 'incident', action: 'assign', scope: 'group', description: 'Phân công trong nhóm' },
-    { resource: 'incident', action: 'assign', scope: 'all', description: 'Phân công bất kỳ sự cố' },
-    { resource: 'incident', action: 'escalate', scope: 'all', description: 'Leo thang sự cố' },
-    { resource: 'incident', action: 'resolve', scope: 'group', description: 'Giải quyết sự cố trong nhóm' },
-    { resource: 'incident', action: 'resolve', scope: 'all', description: 'Giải quyết bất kỳ sự cố' },
-    { resource: 'incident', action: 'close', scope: 'own', description: 'Tự đóng ticket của mình (end user)' },
-    { resource: 'incident', action: 'close', scope: 'all', description: 'Đóng bất kỳ sự cố' },
-    { resource: 'incident', action: 'comment', scope: 'all', description: 'Bình luận sự cố' },
-    // Change
-    { resource: 'change', action: 'create', scope: 'all', description: 'Tạo yêu cầu thay đổi (CR)' },
-    { resource: 'change', action: 'read', scope: 'all', description: 'Xem yêu cầu thay đổi' },
-    { resource: 'change', action: 'update', scope: 'own', description: 'Cập nhật CR của mình' },
-    { resource: 'change', action: 'update', scope: 'all', description: 'Cập nhật bất kỳ CR' },
-    { resource: 'change', action: 'submit', scope: 'own', description: 'Gửi CR của mình để xét duyệt' },
-    { resource: 'change', action: 'submit', scope: 'all', description: 'Gửi bất kỳ CR để xét duyệt' },
-    { resource: 'change', action: 'approve', scope: 'all', description: 'Phê duyệt yêu cầu thay đổi (CAB)' },
-    { resource: 'change', action: 'reject', scope: 'all', description: 'Từ chối yêu cầu thay đổi (CAB)' },
-    { resource: 'change', action: 'schedule', scope: 'all', description: 'Lên lịch triển khai' },
-    { resource: 'change', action: 'implement', scope: 'all', description: 'Triển khai thay đổi' },
-    { resource: 'change', action: 'complete', scope: 'all', description: 'Hoàn thành thay đổi' },
-    { resource: 'change', action: 'rollback', scope: 'all', description: 'Thực hiện rollback' },
-    { resource: 'change', action: 'comment', scope: 'all', description: 'Bình luận CR' },
-    // User
-    { resource: 'user', action: 'manage', scope: 'all', description: 'Quản lý người dùng' },
-    { resource: 'user', action: 'read', scope: 'all', description: 'Xem danh sách người dùng' },
-    // Config
-    { resource: 'config', action: 'sla', scope: 'all', description: 'Cấu hình chính sách SLA' },
-    { resource: 'config', action: 'workflow', scope: 'all', description: 'Cấu hình quy trình làm việc' },
-    { resource: 'config', action: 'rbac', scope: 'all', description: 'Quản lý role và phân quyền' },
+    // ── Incident ───────────────────────────────────────────────────────────────
+    { resource: 'incident', action: 'create',   scope: 'all',   description: 'Tạo sự cố mới' },
+    { resource: 'incident', action: 'read',     scope: 'own',   description: 'Xem sự cố của mình' },
+    { resource: 'incident', action: 'read',     scope: 'group', description: 'Xem sự cố trong nhóm' },
+    { resource: 'incident', action: 'read',     scope: 'all',   description: 'Xem tất cả sự cố' },
+    { resource: 'incident', action: 'update',   scope: 'own',   description: 'Cập nhật sự cố của mình' },
+    { resource: 'incident', action: 'update',   scope: 'all',   description: 'Cập nhật bất kỳ sự cố' },
+    { resource: 'incident', action: 'assign',   scope: 'group', description: 'Phân công trong nhóm' },
+    { resource: 'incident', action: 'assign',   scope: 'all',   description: 'Phân công bất kỳ sự cố' },
+    { resource: 'incident', action: 'escalate', scope: 'all',   description: 'Leo thang sự cố' },
+    { resource: 'incident', action: 'resolve',  scope: 'group', description: 'Giải quyết sự cố trong nhóm' },
+    { resource: 'incident', action: 'resolve',  scope: 'all',   description: 'Giải quyết bất kỳ sự cố' },
+    { resource: 'incident', action: 'close',    scope: 'own',   description: 'Tự đóng ticket của mình (end user)' },
+    { resource: 'incident', action: 'close',    scope: 'all',   description: 'Đóng bất kỳ sự cố' },
+    { resource: 'incident', action: 'comment',  scope: 'all',   description: 'Bình luận sự cố' },
+    // ── Change ─────────────────────────────────────────────────────────────────
+    { resource: 'change', action: 'create',    scope: 'all',   description: 'Tạo yêu cầu thay đổi (CR)' },
+    { resource: 'change', action: 'read',      scope: 'own',   description: 'Xem CR của mình' },
+    { resource: 'change', action: 'read',      scope: 'all',   description: 'Xem tất cả yêu cầu thay đổi' },
+    { resource: 'change', action: 'update',    scope: 'own',   description: 'Cập nhật CR của mình' },
+    { resource: 'change', action: 'update',    scope: 'all',   description: 'Cập nhật bất kỳ CR' },
+    { resource: 'change', action: 'submit',    scope: 'own',   description: 'Gửi CR của mình để xét duyệt' },
+    { resource: 'change', action: 'submit',    scope: 'all',   description: 'Gửi bất kỳ CR để xét duyệt' },
+    { resource: 'change', action: 'approve',   scope: 'all',   description: 'Phê duyệt yêu cầu thay đổi (CAB)' },
+    { resource: 'change', action: 'reject',    scope: 'all',   description: 'Từ chối yêu cầu thay đổi (CAB)' },
+    { resource: 'change', action: 'schedule',  scope: 'all',   description: 'Lên lịch triển khai' },
+    { resource: 'change', action: 'implement', scope: 'all',   description: 'Triển khai thay đổi' },
+    { resource: 'change', action: 'complete',  scope: 'all',   description: 'Hoàn thành thay đổi' },
+    { resource: 'change', action: 'rollback',  scope: 'all',   description: 'Thực hiện rollback' },
+    { resource: 'change', action: 'comment',   scope: 'all',   description: 'Bình luận CR' },
+    // ── User ───────────────────────────────────────────────────────────────────
+    { resource: 'user', action: 'manage', scope: 'all', description: 'Quản lý người dùng (tạo, sửa, xóa)' },
+    { resource: 'user', action: 'read',   scope: 'all', description: 'Xem danh sách người dùng' },
+    // ── Config ─────────────────────────────────────────────────────────────────
+    { resource: 'config', action: 'sla',          scope: 'all', description: 'Cấu hình chính sách SLA' },
+    { resource: 'config', action: 'workflow',     scope: 'all', description: 'Cấu hình quy trình làm việc' },
+    { resource: 'config', action: 'rbac',         scope: 'all', description: 'Quản lý role và phân quyền' },
     { resource: 'config', action: 'notification', scope: 'all', description: 'Cấu hình thông báo & email' },
-    // Dashboard
-    { resource: 'dashboard', action: 'read', scope: 'all', description: 'Xem dashboard tổng quan' },
+    // ── Dashboard ──────────────────────────────────────────────────────────────
+    { resource: 'dashboard', action: 'read',   scope: 'all', description: 'Xem dashboard tổng quan' },
     { resource: 'dashboard', action: 'report', scope: 'all', description: 'Xem báo cáo thống kê' },
-    // Audit log
-    { resource: 'audit', action: 'read', scope: 'all', description: 'Xem lịch sử thay đổi' },
+    // ── Audit Log ──────────────────────────────────────────────────────────────
+    { resource: 'audit', action: 'read',   scope: 'all', description: 'Xem lịch sử thay đổi' },
     { resource: 'audit', action: 'export', scope: 'all', description: 'Xuất audit log ra CSV/Excel' },
-    // Org
-    { resource: 'org', action: 'read', scope: 'all', description: 'Xem đơn vị tổ chức' },
+    // ── Org Unit ───────────────────────────────────────────────────────────────
+    { resource: 'org', action: 'read',   scope: 'all', description: 'Xem đơn vị tổ chức' },
     { resource: 'org', action: 'manage', scope: 'all', description: 'Quản lý đơn vị tổ chức' },
-    // Knowledge Management
-    { resource: 'knowledge', action: 'read', scope: 'all', description: 'Xem bài viết tri thức' },
-    { resource: 'knowledge', action: 'write', scope: 'all', description: 'Tạo và sửa bài viết tri thức' },
+    // ── Knowledge Management ───────────────────────────────────────────────────
+    { resource: 'knowledge', action: 'read',   scope: 'all', description: 'Xem bài viết tri thức đã xuất bản' },
+    { resource: 'knowledge', action: 'write',  scope: 'all', description: 'Tạo và sửa bài viết tri thức' },
     { resource: 'knowledge', action: 'review', scope: 'all', description: 'Duyệt và xuất bản bài viết' },
     { resource: 'knowledge', action: 'manage', scope: 'all', description: 'Quản lý danh mục và toàn bộ tri thức' },
   ];
@@ -115,14 +116,15 @@ async function seedRoles() {
   console.log('  -> Seeding roles...');
 
   const roles = [
-    { code: 'admin', name: 'Administrator', description: 'Toàn quyền hệ thống', isSystem: true },
-    { code: 'incident_manager', name: 'Incident Manager', description: 'Quản lý leo thang, báo cáo, theo dõi SLA', isSystem: true },
-    { code: 'change_manager', name: 'Change Manager', description: 'Quản lý CR, lịch trình triển khai, điều phối CAB', isSystem: true },
-    { code: 'cab_member', name: 'CAB Member', description: 'Thành viên Hội đồng tư vấn thay đổi — phê duyệt CR', isSystem: true },
-    { code: 'l2_agent', name: 'L2 Agent', description: 'Xử lý sự cố cấp L2, cập nhật trạng thái', isSystem: true },
-    { code: 'l1_agent', name: 'L1 Agent', description: 'Tiếp nhận, xử lý, chuyển nhóm, leo thang lên L2', isSystem: true },
-    { code: 'end_user', name: 'End User', description: 'Người dùng cuối — mở ticket, xem ticket của mình', isSystem: true },
-    { code: 'viewer', name: 'Viewer', description: 'Chỉ đọc báo cáo và dashboard', isSystem: false },
+    { code: 'admin',               name: 'Administrator',        description: 'Toàn quyền hệ thống',                                                isSystem: true  },
+    { code: 'incident_manager',    name: 'Incident Manager',     description: 'Quản lý leo thang, báo cáo, theo dõi SLA',                           isSystem: true  },
+    { code: 'change_manager',      name: 'Change Manager',       description: 'Quản lý CR, lịch trình triển khai, điều phối CAB',                   isSystem: true  },
+    { code: 'cab_member',          name: 'CAB Member',           description: 'Thành viên Hội đồng tư vấn thay đổi — phê duyệt CR',                 isSystem: true  },
+    { code: 'l2_agent',            name: 'L2 Agent',             description: 'Chuyên gia xử lý sự cố cấp L2, viết tri thức',                       isSystem: true  },
+    { code: 'l1_agent',            name: 'L1 Agent',             description: 'Tiếp nhận, phân loại, chuyển nhóm, leo thang lên L2',                isSystem: true  },
+    { code: 'knowledge_reviewer',  name: 'Knowledge Reviewer',   description: 'Biên tập viên tri thức — duyệt và xuất bản bài viết KM',             isSystem: true  },
+    { code: 'end_user',            name: 'End User',             description: 'Người dùng cuối — mở ticket, theo dõi ticket của mình',              isSystem: true  },
+    { code: 'viewer',              name: 'Viewer',               description: 'Chỉ xem báo cáo, dashboard và bài viết tri thức đã xuất bản',        isSystem: false },
   ];
 
   for (const role of roles) {
@@ -140,132 +142,190 @@ async function seedRoles() {
 async function seedRolePermissions() {
   console.log('  -> Seeding role permissions...');
 
+  // Xóa toàn bộ role_permission rồi insert lại từ đầu
+  // để đảm bảo không còn quyền sai/thừa từ các lần seed trước
+  await prisma.rolePermission.deleteMany();
+  console.log('    Đã xóa toàn bộ role_permission cũ');
+
   const allPerms = await prisma.permission.findMany();
-  const roles = await prisma.role.findMany();
+  const roles    = await prisma.role.findMany();
 
-  const findPerm = (resource: string, action: string, scope: string) =>
-    allPerms.find((p) => p.resource === resource && p.action === action && p.scope === scope);
+  const p = (resource: string, action: string, scope: string) =>
+    allPerms.find((x) => x.resource === resource && x.action === action && x.scope === scope);
+  const r = (code: string) => roles.find((x) => x.code === code);
 
-  const findRole = (code: string) => roles.find((r) => r.code === code);
+  // Danh sách [roleCode, resource, action, scope] cần gán
+  // ─────────────────────────────────────────────────────────────────────────────
+  //  MATRIX ĐẦY ĐỦ — thay đổi tại đây khi nghiệp vụ thay đổi, KHÔNG sửa code
+  // ─────────────────────────────────────────────────────────────────────────────
+  const matrix: { roleCode: string; resource: string; action: string; scope: string }[] = [
 
-  const rolePermissions: { roleCode: string; resource: string; action: string; scope: string }[] = [
-    // ADMIN — tất cả quyền
-    ...allPerms.map((p) => ({ roleCode: 'admin', resource: p.resource, action: p.action, scope: p.scope })),
+    // ══════════════════════════════════════════════════════════════════
+    // ADMIN — toàn quyền
+    // ══════════════════════════════════════════════════════════════════
+    ...allPerms.map((x) => ({ roleCode: 'admin', resource: x.resource, action: x.action, scope: x.scope })),
 
+    // ══════════════════════════════════════════════════════════════════
     // INCIDENT MANAGER
-    { roleCode: 'incident_manager', resource: 'incident', action: 'create', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'update', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'assign', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'escalate', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'resolve', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'close', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'incident', action: 'comment', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'dashboard', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'dashboard', action: 'report', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'audit', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'audit', action: 'export', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'user', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'org', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'change', action: 'read', scope: 'all' },
+    // Quản lý toàn bộ vòng đời sự cố, theo dõi SLA, xem báo cáo
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'create',   scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'update',   scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'assign',   scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'escalate', scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'resolve',  scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'close',    scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'incident',  action: 'comment',  scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'change',    action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'change',    action: 'comment',  scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'dashboard', action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'dashboard', action: 'report',   scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'audit',     action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'audit',     action: 'export',   scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'user',      action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'org',       action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'config',    action: 'sla',      scope: 'all' },   // Có thể điều chỉnh SLA
+    { roleCode: 'incident_manager', resource: 'knowledge', action: 'read',     scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'knowledge', action: 'write',    scope: 'all' },
+    { roleCode: 'incident_manager', resource: 'knowledge', action: 'review',   scope: 'all' },   // Duyệt bài viết KM liên quan đến incident
 
+    // ══════════════════════════════════════════════════════════════════
     // CHANGE MANAGER
-    { roleCode: 'change_manager', resource: 'change', action: 'create', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'read', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'update', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'submit', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'schedule', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'implement', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'complete', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'rollback', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'change', action: 'comment', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'dashboard', action: 'read', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'dashboard', action: 'report', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'incident', action: 'read', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'user', action: 'read', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'org', action: 'read', scope: 'all' },
-    // Change Manager có thể đọc, viết và duyệt tri thức liên quan đến thay đổi
-    { roleCode: 'change_manager', resource: 'knowledge', action: 'read', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'knowledge', action: 'write', scope: 'all' },
-    { roleCode: 'change_manager', resource: 'knowledge', action: 'review', scope: 'all' },
+    // Điều phối toàn bộ CR, lịch trình, rollback, điều phối CAB
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'change_manager', resource: 'change',    action: 'create',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'update',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'submit',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'approve',   scope: 'all' },   // Phê duyệt EMERGENCY
+    { roleCode: 'change_manager', resource: 'change',    action: 'reject',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'schedule',  scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'implement', scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'complete',  scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'rollback',  scope: 'all' },
+    { roleCode: 'change_manager', resource: 'change',    action: 'comment',   scope: 'all' },
+    { roleCode: 'change_manager', resource: 'incident',  action: 'read',      scope: 'all' },   // Xem incident để đánh giá impact CR
+    { roleCode: 'change_manager', resource: 'incident',  action: 'comment',   scope: 'all' },
+    { roleCode: 'change_manager', resource: 'dashboard', action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'dashboard', action: 'report',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'audit',     action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'audit',     action: 'export',    scope: 'all' },
+    { roleCode: 'change_manager', resource: 'user',      action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'org',       action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'config',    action: 'workflow',  scope: 'all' },   // Điều chỉnh workflow
+    { roleCode: 'change_manager', resource: 'knowledge', action: 'read',      scope: 'all' },
+    { roleCode: 'change_manager', resource: 'knowledge', action: 'write',     scope: 'all' },
+    { roleCode: 'change_manager', resource: 'knowledge', action: 'review',    scope: 'all' },
 
+    // ══════════════════════════════════════════════════════════════════
     // CAB MEMBER
-    { roleCode: 'cab_member', resource: 'change', action: 'read', scope: 'all' },
-    { roleCode: 'cab_member', resource: 'change', action: 'approve', scope: 'all' },
-    { roleCode: 'cab_member', resource: 'change', action: 'reject', scope: 'all' },
-    { roleCode: 'cab_member', resource: 'change', action: 'comment', scope: 'all' },
-    { roleCode: 'cab_member', resource: 'dashboard', action: 'read', scope: 'all' },
-    // CAB Member có thể đọc tri thức
-    { roleCode: 'cab_member', resource: 'knowledge', action: 'read', scope: 'all' },
+    // Bỏ phiếu phê duyệt CR, xem incident để đánh giá rủi ro
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'cab_member', resource: 'change',    action: 'read',    scope: 'all' },
+    { roleCode: 'cab_member', resource: 'change',    action: 'approve', scope: 'all' },
+    { roleCode: 'cab_member', resource: 'change',    action: 'reject',  scope: 'all' },
+    { roleCode: 'cab_member', resource: 'change',    action: 'comment', scope: 'all' },
+    { roleCode: 'cab_member', resource: 'incident',  action: 'read',    scope: 'all' },   // Xem incident liên quan khi review CR
+    { roleCode: 'cab_member', resource: 'dashboard', action: 'read',    scope: 'all' },
+    { roleCode: 'cab_member', resource: 'knowledge', action: 'read',    scope: 'all' },
 
+    // ══════════════════════════════════════════════════════════════════
     // L2 AGENT
-    { roleCode: 'l2_agent', resource: 'incident', action: 'create', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'incident', action: 'read', scope: 'group' },
-    { roleCode: 'l2_agent', resource: 'incident', action: 'update', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'incident', action: 'resolve', scope: 'group' },
-    { roleCode: 'l2_agent', resource: 'incident', action: 'escalate', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'incident', action: 'comment', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'create', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'read', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'update', scope: 'own' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'submit', scope: 'own' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'implement', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'change', action: 'comment', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'dashboard', action: 'read', scope: 'all' },
+    // Chuyên gia xử lý, tiếp nhận escalation, tạo CR, viết tri thức
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'create',   scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'read',     scope: 'all'   },   // Xem tất cả để xử lý escalation
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'update',   scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'assign',   scope: 'all'   },   // Nhận ticket hoặc chuyển nhóm
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'escalate', scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'resolve',  scope: 'all'   },   // Giải quyết (workflow yêu cầu :all)
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'close',    scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'incident',  action: 'comment',  scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'create',   scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'read',     scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'update',   scope: 'own'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'submit',   scope: 'own'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'implement',scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'change',    action: 'comment',  scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'dashboard', action: 'read',     scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'user',      action: 'read',     scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'org',       action: 'read',     scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'knowledge', action: 'read',     scope: 'all'   },
+    { roleCode: 'l2_agent', resource: 'knowledge', action: 'write',    scope: 'all'   },   // Soạn và gửi bài đi duyệt
 
-    // L1 AGENT — tiep nhan, xu ly, chuyen nhom, leo thang
-    { roleCode: 'l1_agent', resource: 'incident', action: 'create', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'read', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'update', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'assign', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'escalate', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'resolve', scope: 'group' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'close', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'incident', action: 'comment', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'change', action: 'read', scope: 'group' },
-    { roleCode: 'l1_agent', resource: 'dashboard', action: 'read', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'knowledge', action: 'read', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'knowledge', action: 'write', scope: 'all' },
-    { roleCode: 'l1_agent', resource: 'knowledge', action: 'review', scope: 'all' },
+    // ══════════════════════════════════════════════════════════════════
+    // L1 AGENT
+    // Service Desk tiếp nhận, phân loại, xử lý cơ bản, leo thang L2
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'create',   scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'read',     scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'update',   scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'assign',   scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'escalate', scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'resolve',  scope: 'group' },   // Chỉ resolve trong nhóm mình
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'close',    scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'incident',  action: 'comment',  scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'change',    action: 'read',     scope: 'all'   },   // Xem CR để biết lịch maintenance
+    { roleCode: 'l1_agent', resource: 'dashboard', action: 'read',     scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'user',      action: 'read',     scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'org',       action: 'read',     scope: 'all'   },
+    { roleCode: 'l1_agent', resource: 'knowledge', action: 'read',     scope: 'all'   },   // Tra cứu để xử lý incident
 
-    // L2 AGENT — knowledge write + review
-    { roleCode: 'l2_agent', resource: 'knowledge', action: 'read', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'knowledge', action: 'write', scope: 'all' },
-    { roleCode: 'l2_agent', resource: 'knowledge', action: 'review', scope: 'all' },
+    // ══════════════════════════════════════════════════════════════════
+    // KNOWLEDGE REVIEWER
+    // Biên tập viên tri thức: duyệt, xuất bản, quản lý danh mục
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'knowledge_reviewer', resource: 'knowledge', action: 'read',   scope: 'all' },
+    { roleCode: 'knowledge_reviewer', resource: 'knowledge', action: 'write',  scope: 'all' },
+    { roleCode: 'knowledge_reviewer', resource: 'knowledge', action: 'review', scope: 'all' },
+    { roleCode: 'knowledge_reviewer', resource: 'knowledge', action: 'manage', scope: 'all' },
+    { roleCode: 'knowledge_reviewer', resource: 'dashboard', action: 'read',   scope: 'all' },
 
-    // INCIDENT MANAGER — knowledge manage
-    { roleCode: 'incident_manager', resource: 'knowledge', action: 'read', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'knowledge', action: 'write', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'knowledge', action: 'review', scope: 'all' },
-    { roleCode: 'incident_manager', resource: 'knowledge', action: 'manage', scope: 'all' },
+    // ══════════════════════════════════════════════════════════════════
+    // END USER
+    // Người dùng cuối: mở ticket sự cố, theo dõi CR của mình, đọc KB
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'end_user', resource: 'incident',  action: 'create',  scope: 'all'  },
+    { roleCode: 'end_user', resource: 'incident',  action: 'read',    scope: 'own'  },
+    { roleCode: 'end_user', resource: 'incident',  action: 'update',  scope: 'own'  },
+    { roleCode: 'end_user', resource: 'incident',  action: 'close',   scope: 'own'  },
+    { roleCode: 'end_user', resource: 'incident',  action: 'comment', scope: 'all'  },
+    { roleCode: 'end_user', resource: 'change',    action: 'create',  scope: 'all'  },   // Có thể yêu cầu thay đổi
+    { roleCode: 'end_user', resource: 'change',    action: 'read',    scope: 'own'  },   // Xem CR của mình
+    { roleCode: 'end_user', resource: 'change',    action: 'submit',  scope: 'own'  },   // Gửi CR của mình
+    { roleCode: 'end_user', resource: 'change',    action: 'comment', scope: 'all'  },
+    { roleCode: 'end_user', resource: 'knowledge', action: 'read',    scope: 'all'  },
 
-    // END USER — mo ticket, xem ticket cua minh, phan hoi khi PENDING
-    { roleCode: 'end_user', resource: 'incident', action: 'create', scope: 'all' },
-    { roleCode: 'end_user', resource: 'incident', action: 'read', scope: 'own' },
-    { roleCode: 'end_user', resource: 'incident', action: 'update', scope: 'own' },
-    { roleCode: 'end_user', resource: 'incident', action: 'close', scope: 'own' },
-    { roleCode: 'end_user', resource: 'incident', action: 'comment', scope: 'all' },
-    { roleCode: 'end_user', resource: 'knowledge', action: 'read', scope: 'all' },
-
+    // ══════════════════════════════════════════════════════════════════
     // VIEWER
-    { roleCode: 'viewer', resource: 'incident', action: 'read', scope: 'all' },
-    { roleCode: 'viewer', resource: 'change', action: 'read', scope: 'all' },
-    { roleCode: 'viewer', resource: 'dashboard', action: 'read', scope: 'all' },
+    // Chỉ xem báo cáo, không thao tác nghiệp vụ
+    // ══════════════════════════════════════════════════════════════════
+    { roleCode: 'viewer', resource: 'incident',  action: 'read',   scope: 'all' },
+    { roleCode: 'viewer', resource: 'change',    action: 'read',   scope: 'all' },
+    { roleCode: 'viewer', resource: 'dashboard', action: 'read',   scope: 'all' },
     { roleCode: 'viewer', resource: 'dashboard', action: 'report', scope: 'all' },
-    { roleCode: 'viewer', resource: 'knowledge', action: 'read', scope: 'all' },
+    { roleCode: 'viewer', resource: 'audit',     action: 'read',   scope: 'all' },
+    { roleCode: 'viewer', resource: 'knowledge', action: 'read',   scope: 'all' },
   ];
 
-  for (const rp of rolePermissions) {
-    const role = findRole(rp.roleCode);
-    const perm = findPerm(rp.resource, rp.action, rp.scope);
-    if (!role || !perm) continue;
-
-    await prisma.rolePermission.upsert({
-      where: { roleId_permissionId: { roleId: role.id, permissionId: perm.id } },
-      update: {},
-      create: { roleId: role.id, permissionId: perm.id },
-    });
+  // Gán quyền theo matrix
+  const pairs: { roleId: string; permissionId: string }[] = [];
+  for (const item of matrix) {
+    const role = r(item.roleCode);
+    const perm = p(item.resource, item.action, item.scope);
+    if (!role || !perm) {
+      console.warn(`    [WARN] Không tìm thấy: role=${item.roleCode} perm=${item.resource}:${item.action}:${item.scope}`);
+      continue;
+    }
+    // Loại trùng lặp (admin mapping tạo nhiều bản copies nếu có nhiều scope)
+    if (!pairs.find((x) => x.roleId === role.id && x.permissionId === perm.id)) {
+      pairs.push({ roleId: role.id, permissionId: perm.id });
+    }
   }
+
+  await prisma.rolePermission.createMany({ data: pairs });
+  console.log(`    Đã gán ${pairs.length} quyền cho ${roles.length} roles`);
 }
 
 // ============================================================
@@ -276,58 +336,58 @@ async function seedLookupValues() {
 
   const lookups = [
     // Impact levels
-    { groupCode: 'IMPACT_LEVEL', code: 'HIGH', label: 'Cao — Anh huong toan he thong', orderIndex: 1, color: '#DC2626' },
-    { groupCode: 'IMPACT_LEVEL', code: 'MEDIUM', label: 'Trung binh — Anh huong nhieu nguoi', orderIndex: 2, color: '#D97706' },
-    { groupCode: 'IMPACT_LEVEL', code: 'LOW', label: 'Thap — Anh huong it nguoi dung', orderIndex: 3, color: '#16A34A' },
+    { groupCode: 'IMPACT_LEVEL', code: 'HIGH', label: 'Cao — Ảnh hưởng toàn hệ thống', orderIndex: 1, color: '#DC2626' },
+    { groupCode: 'IMPACT_LEVEL', code: 'MEDIUM', label: 'Trung bình — Ảnh hưởng nhiều người', orderIndex: 2, color: '#D97706' },
+    { groupCode: 'IMPACT_LEVEL', code: 'LOW', label: 'Thấp — Ảnh hưởng ít người dùng', orderIndex: 3, color: '#16A34A' },
 
     // Urgency levels
-    { groupCode: 'URGENCY_LEVEL', code: 'HIGH', label: 'Khan cap — Can xu ly ngay', orderIndex: 1, color: '#DC2626' },
-    { groupCode: 'URGENCY_LEVEL', code: 'MEDIUM', label: 'Binh thuong — Co the cho duoc', orderIndex: 2, color: '#D97706' },
-    { groupCode: 'URGENCY_LEVEL', code: 'LOW', label: 'Thap — Khong can gap', orderIndex: 3, color: '#16A34A' },
+    { groupCode: 'URGENCY_LEVEL', code: 'HIGH', label: 'Khẩn cấp — Cần xử lý ngay', orderIndex: 1, color: '#DC2626' },
+    { groupCode: 'URGENCY_LEVEL', code: 'MEDIUM', label: 'Bình thường — Có thể chờ được', orderIndex: 2, color: '#D97706' },
+    { groupCode: 'URGENCY_LEVEL', code: 'LOW', label: 'Thấp — Không cần gấp', orderIndex: 3, color: '#16A34A' },
 
     // Priority
-    { groupCode: 'PRIORITY', code: 'P1', label: 'P1 — Critical', orderIndex: 1, color: '#DC2626' },
-    { groupCode: 'PRIORITY', code: 'P2', label: 'P2 — High', orderIndex: 2, color: '#EA580C' },
-    { groupCode: 'PRIORITY', code: 'P3', label: 'P3 — Medium', orderIndex: 3, color: '#D97706' },
-    { groupCode: 'PRIORITY', code: 'P4', label: 'P4 — Low', orderIndex: 4, color: '#16A34A' },
+    { groupCode: 'PRIORITY', code: 'P1', label: 'P1 — Nghiêm trọng (Critical)', orderIndex: 1, color: '#DC2626' },
+    { groupCode: 'PRIORITY', code: 'P2', label: 'P2 — Cao (High)', orderIndex: 2, color: '#EA580C' },
+    { groupCode: 'PRIORITY', code: 'P3', label: 'P3 — Trung bình (Medium)', orderIndex: 3, color: '#D97706' },
+    { groupCode: 'PRIORITY', code: 'P4', label: 'P4 — Thấp (Low)', orderIndex: 4, color: '#16A34A' },
 
     // Incident status
-    { groupCode: 'INCIDENT_STATUS', code: 'NEW', label: 'Moi', orderIndex: 1, color: '#6366F1' },
-    { groupCode: 'INCIDENT_STATUS', code: 'IN_PROGRESS', label: 'Dang xu ly', orderIndex: 2, color: '#2563EB' },
-    { groupCode: 'INCIDENT_STATUS', code: 'ESCALATED', label: 'Da leo thang', orderIndex: 3, color: '#DC2626' },
-    { groupCode: 'INCIDENT_STATUS', code: 'RESOLVED', label: 'Da giai quyet', orderIndex: 4, color: '#16A34A' },
-    { groupCode: 'INCIDENT_STATUS', code: 'CLOSED', label: 'Da dong', orderIndex: 5, color: '#6B7280' },
+    { groupCode: 'INCIDENT_STATUS', code: 'NEW', label: 'Mới', orderIndex: 1, color: '#6366F1' },
+    { groupCode: 'INCIDENT_STATUS', code: 'IN_PROGRESS', label: 'Đang xử lý', orderIndex: 2, color: '#2563EB' },
+    { groupCode: 'INCIDENT_STATUS', code: 'ESCALATED', label: 'Đã leo thăng', orderIndex: 3, color: '#DC2626' },
+    { groupCode: 'INCIDENT_STATUS', code: 'RESOLVED', label: 'Đã giải quyết', orderIndex: 4, color: '#16A34A' },
+    { groupCode: 'INCIDENT_STATUS', code: 'CLOSED', label: 'Đã đóng', orderIndex: 5, color: '#6B7280' },
 
     // Change type
-    { groupCode: 'CHANGE_TYPE', code: 'STANDARD', label: 'Standard — Tu dong approve', orderIndex: 1, color: '#16A34A' },
-    { groupCode: 'CHANGE_TYPE', code: 'NORMAL', label: 'Normal — Can CAB approval', orderIndex: 2, color: '#2563EB' },
-    { groupCode: 'CHANGE_TYPE', code: 'EMERGENCY', label: 'Emergency — Can 1 CAB approval', orderIndex: 3, color: '#DC2626' },
+    { groupCode: 'CHANGE_TYPE', code: 'STANDARD', label: 'Standard — Tự động phê duyệt', orderIndex: 1, color: '#16A34A' },
+    { groupCode: 'CHANGE_TYPE', code: 'NORMAL', label: 'Normal — Cần phê duyệt CAB', orderIndex: 2, color: '#2563EB' },
+    { groupCode: 'CHANGE_TYPE', code: 'EMERGENCY', label: 'Emergency — Cần 1 phiếu phê duyệt CAB', orderIndex: 3, color: '#DC2626' },
 
     // Change status
-    { groupCode: 'CHANGE_STATUS', code: 'DRAFT', label: 'Nhap', orderIndex: 1, color: '#6B7280' },
-    { groupCode: 'CHANGE_STATUS', code: 'SUBMITTED', label: 'Da gui review', orderIndex: 2, color: '#6366F1' },
-    { groupCode: 'CHANGE_STATUS', code: 'APPROVED', label: 'Da phe duyet', orderIndex: 3, color: '#16A34A' },
-    { groupCode: 'CHANGE_STATUS', code: 'REJECTED', label: 'Bi tu choi', orderIndex: 4, color: '#DC2626' },
-    { groupCode: 'CHANGE_STATUS', code: 'SCHEDULED', label: 'Da len lich', orderIndex: 5, color: '#2563EB' },
-    { groupCode: 'CHANGE_STATUS', code: 'IMPLEMENTING', label: 'Dang trien khai', orderIndex: 6, color: '#D97706' },
-    { groupCode: 'CHANGE_STATUS', code: 'DONE', label: 'Hoan thanh', orderIndex: 7, color: '#16A34A' },
-    { groupCode: 'CHANGE_STATUS', code: 'CANCELLED', label: 'Da huy', orderIndex: 8, color: '#6B7280' },
+    { groupCode: 'CHANGE_STATUS', code: 'DRAFT', label: 'Nháp', orderIndex: 1, color: '#6B7280' },
+    { groupCode: 'CHANGE_STATUS', code: 'SUBMITTED', label: 'Đã gửi xét duyệt', orderIndex: 2, color: '#6366F1' },
+    { groupCode: 'CHANGE_STATUS', code: 'APPROVED', label: 'Đã phê duyệt', orderIndex: 3, color: '#16A34A' },
+    { groupCode: 'CHANGE_STATUS', code: 'REJECTED', label: 'Bị từ chối', orderIndex: 4, color: '#DC2626' },
+    { groupCode: 'CHANGE_STATUS', code: 'SCHEDULED', label: 'Đã lên lịch', orderIndex: 5, color: '#2563EB' },
+    { groupCode: 'CHANGE_STATUS', code: 'IMPLEMENTING', label: 'Đang triển khai', orderIndex: 6, color: '#D97706' },
+    { groupCode: 'CHANGE_STATUS', code: 'DONE', label: 'Hoàn thành', orderIndex: 7, color: '#16A34A' },
+    { groupCode: 'CHANGE_STATUS', code: 'CANCELLED', label: 'Đã hủy', orderIndex: 8, color: '#6B7280' },
 
     // Risk level
-    { groupCode: 'RISK_LEVEL', code: 'LOW', label: 'Thap', orderIndex: 1, color: '#16A34A' },
-    { groupCode: 'RISK_LEVEL', code: 'MEDIUM', label: 'Trung binh', orderIndex: 2, color: '#D97706' },
+    { groupCode: 'RISK_LEVEL', code: 'LOW', label: 'Thấp', orderIndex: 1, color: '#16A34A' },
+    { groupCode: 'RISK_LEVEL', code: 'MEDIUM', label: 'Trung bình', orderIndex: 2, color: '#D97706' },
     { groupCode: 'RISK_LEVEL', code: 'HIGH', label: 'Cao', orderIndex: 3, color: '#EA580C' },
-    { groupCode: 'RISK_LEVEL', code: 'CRITICAL', label: 'Cuc cao', orderIndex: 4, color: '#DC2626' },
+    { groupCode: 'RISK_LEVEL', code: 'CRITICAL', label: 'Cực cao', orderIndex: 4, color: '#DC2626' },
 
     // Category
     { groupCode: 'CATEGORY', code: 'CORE_BANKING', label: 'Core Banking', orderIndex: 1 },
     { groupCode: 'CATEGORY', code: 'MOBILE_BANKING', label: 'Mobile Banking', orderIndex: 2 },
     { groupCode: 'CATEGORY', code: 'INTERNET_BANKING', label: 'Internet Banking', orderIndex: 3 },
-    { groupCode: 'CATEGORY', code: 'NETWORK', label: 'Ha tang mang', orderIndex: 4 },
-    { groupCode: 'CATEGORY', code: 'SERVER', label: 'May chu / Ao hoa', orderIndex: 5 },
-    { groupCode: 'CATEGORY', code: 'DATABASE', label: 'Co so du lieu', orderIndex: 6 },
-    { groupCode: 'CATEGORY', code: 'SECURITY', label: 'Bao mat', orderIndex: 7 },
-    { groupCode: 'CATEGORY', code: 'OTHER', label: 'Khac', orderIndex: 8 },
+    { groupCode: 'CATEGORY', code: 'NETWORK', label: 'Hạ tầng mạng', orderIndex: 4 },
+    { groupCode: 'CATEGORY', code: 'SERVER', label: 'Máy chủ / Ảo hóa', orderIndex: 5 },
+    { groupCode: 'CATEGORY', code: 'DATABASE', label: 'Cơ sở dữ liệu', orderIndex: 6 },
+    { groupCode: 'CATEGORY', code: 'SECURITY', label: 'Bảo mật', orderIndex: 7 },
+    { groupCode: 'CATEGORY', code: 'OTHER', label: 'Khác', orderIndex: 8 },
   ];
 
   for (const lookup of lookups) {
@@ -423,84 +483,84 @@ async function seedWorkflowConfigs() {
       fromStatus: 'NEW',
       toStatus: 'IN_PROGRESS',
       requiredPermission: 'incident:assign:all',
-      label: 'Tiep nhan & xu ly',
+      label: 'Tiếp nhận & xử lý',
       notifyEventKey: 'INCIDENT_IN_PROGRESS',
     },
     {
       fromStatus: 'NEW',
       toStatus: 'ESCALATED',
       requiredPermission: 'incident:escalate:all',
-      label: 'Leo thang',
+      label: 'Leo thăng',
       notifyEventKey: 'INCIDENT_ESCALATED',
     },
     {
       fromStatus: 'IN_PROGRESS',
       toStatus: 'PENDING',
       requiredPermission: 'incident:update:all',
-      label: 'Yeu cau bo sung thong tin',
+      label: 'Yêu cầu bổ sung thông tin',
       notifyEventKey: null,
     },
     {
       fromStatus: 'IN_PROGRESS',
       toStatus: 'ESCALATED',
       requiredPermission: 'incident:escalate:all',
-      label: 'Leo thang',
+      label: 'Leo thăng',
       notifyEventKey: 'INCIDENT_ESCALATED',
     },
     {
       fromStatus: 'IN_PROGRESS',
       toStatus: 'RESOLVED',
       requiredPermission: 'incident:resolve:all',
-      label: 'Giai quyet',
+      label: 'Giải quyết',
       notifyEventKey: 'INCIDENT_RESOLVED',
     },
     {
       fromStatus: 'PENDING',
       toStatus: 'IN_PROGRESS',
       requiredPermission: 'incident:assign:all',
-      label: 'Tiep tuc xu ly',
+      label: 'Tiếp tục xử lý',
       notifyEventKey: null,
     },
     {
       fromStatus: 'PENDING',
       toStatus: 'ESCALATED',
       requiredPermission: 'incident:escalate:all',
-      label: 'Leo thang tu trang thai cho',
+      label: 'Leo thăng từ trạng thái chờ',
       notifyEventKey: 'INCIDENT_ESCALATED',
     },
     {
       fromStatus: 'PENDING',
       toStatus: 'CLOSED',
       requiredPermission: 'incident:close:all',
-      label: 'Dong vi khong co phan hoi',
+      label: 'Đóng vì không có phản hồi',
       notifyEventKey: null,
     },
     {
       fromStatus: 'ESCALATED',
       toStatus: 'IN_PROGRESS',
       requiredPermission: 'incident:assign:all',
-      label: 'Re-assign xu ly',
+      label: 'Re-assign xử lý',
       notifyEventKey: null,
     },
     {
       fromStatus: 'ESCALATED',
       toStatus: 'RESOLVED',
       requiredPermission: 'incident:resolve:all',
-      label: 'Giai quyet',
+      label: 'Giải quyết',
       notifyEventKey: 'INCIDENT_RESOLVED',
     },
     {
       fromStatus: 'RESOLVED',
       toStatus: 'CLOSED',
       requiredPermission: 'incident:close:all',
-      label: 'Dong ticket',
+      label: 'Đóng ticket',
       notifyEventKey: 'INCIDENT_CLOSED',
     },
     {
       fromStatus: 'RESOLVED',
       toStatus: 'IN_PROGRESS',
       requiredPermission: 'incident:update:all',
-      label: 'Mo lai',
+      label: 'Mở lại',
       notifyEventKey: 'INCIDENT_REOPENED',
     },
   ];
@@ -518,21 +578,21 @@ async function seedWorkflowConfigs() {
       fromStatus: 'DRAFT',
       toStatus: 'SUBMITTED',
       requiredPermission: 'change:submit:own',
-      label: 'Submit de review',
+      label: 'Gửi để xét duyệt',
       notifyEventKey: 'CHANGE_SUBMITTED',
     },
     {
       fromStatus: 'DRAFT',
       toStatus: 'CANCELLED',
       requiredPermission: 'change:update:own',
-      label: 'Huy',
+      label: 'Hủy',
       notifyEventKey: null,
     },
     {
       fromStatus: 'SUBMITTED',
       toStatus: 'APPROVED',
       requiredPermission: 'change:approve:all',
-      label: 'Phe duyet',
+      label: 'Phê duyệt',
       conditionFn: 'change.min_approvals_met',
       notifyEventKey: 'CHANGE_APPROVED',
     },
@@ -540,7 +600,7 @@ async function seedWorkflowConfigs() {
       fromStatus: 'SUBMITTED',
       toStatus: 'REJECTED',
       requiredPermission: 'change:reject:all',
-      label: 'Tu choi',
+      label: 'Từ chối',
       conditionFn: 'change.min_rejections_met',
       notifyEventKey: 'CHANGE_REJECTED',
     },
@@ -548,49 +608,49 @@ async function seedWorkflowConfigs() {
       fromStatus: 'SUBMITTED',
       toStatus: 'SCHEDULED',
       requiredPermission: 'change:schedule:all',
-      label: 'Len lich (STANDARD)',
+      label: 'Lên lịch (STANDARD)',
       notifyEventKey: 'CHANGE_SCHEDULED',
     },
     {
       fromStatus: 'APPROVED',
       toStatus: 'SCHEDULED',
       requiredPermission: 'change:schedule:all',
-      label: 'Len lich trien khai',
+      label: 'Lên lịch triển khai',
       notifyEventKey: 'CHANGE_SCHEDULED',
     },
     {
       fromStatus: 'APPROVED',
       toStatus: 'CANCELLED',
       requiredPermission: 'change:update:all',
-      label: 'Huy',
+      label: 'Hủy',
       notifyEventKey: null,
     },
     {
       fromStatus: 'SCHEDULED',
       toStatus: 'IMPLEMENTING',
       requiredPermission: 'change:implement:all',
-      label: 'Bat dau trien khai',
+      label: 'Bắt đầu triển khai',
       notifyEventKey: 'CHANGE_IMPLEMENTING',
     },
     {
       fromStatus: 'SCHEDULED',
       toStatus: 'CANCELLED',
       requiredPermission: 'change:update:all',
-      label: 'Huy',
+      label: 'Hủy',
       notifyEventKey: null,
     },
     {
       fromStatus: 'IMPLEMENTING',
       toStatus: 'DONE',
       requiredPermission: 'change:complete:all',
-      label: 'Hoan thanh',
+      label: 'Hoàn thành',
       notifyEventKey: 'CHANGE_DONE',
     },
     {
       fromStatus: 'IMPLEMENTING',
       toStatus: 'CANCELLED',
       requiredPermission: 'change:rollback:all',
-      label: 'Rollback & Huy',
+      label: 'Rollback & Hủy',
       notifyEventKey: 'CHANGE_ROLLED_BACK',
     },
   ];
@@ -691,14 +751,14 @@ async function seedNotificationTemplates() {
     {
       code: 'INCIDENT_ESCALATED_EMAIL',
       channel: 'EMAIL',
-      subjectTemplate: '[LEO THANG] {{ticket_no}} đã leo thang',
-      bodyTemplate: 'Ticket {{ticket_no}} - "{{title}}" đã được leo thang.\nLý do: {{reason}}\nNhóm xử lý: {{assigned_group}}',
+      subjectTemplate: '[LEO THĂNG] {{ticket_no}} đã leo thăng',
+      bodyTemplate: 'Ticket {{ticket_no}} - "{{title}}" đã được leo thăng.\nLý do: {{reason}}\nNhóm xử lý: {{assigned_group}}',
     },
     {
       code: 'INCIDENT_ESCALATED_INAPP',
       channel: 'IN_APP',
       subjectTemplate: null,
-      bodyTemplate: 'Ticket {{ticket_no}} đã leo thang lên nhóm của bạn',
+      bodyTemplate: 'Ticket {{ticket_no}} đã leo thăng lên nhóm của bạn',
     },
     {
       code: 'INCIDENT_RESOLVED_EMAIL',
@@ -991,6 +1051,14 @@ async function seedUsers() {
       orgCode: 'network_team',
       roleCode: 'l2_agent',
       password: 'Agent@123456',
+    },
+    // ── Knowledge Reviewer ─────────────────────────────────────
+    {
+      email: 'km.reviewer@bank.com',
+      fullName: 'Nguyễn Thị Biên Tập Tri Thức',
+      orgCode: 'it_division',
+      roleCode: 'knowledge_reviewer',
+      password: 'Review@123456',
     },
     // ── Người dùng nghiệp vụ (từ các chi nhánh) ────────────────
     {
@@ -1299,7 +1367,7 @@ Tạo CR → Gửi phê duyệt → CAB bỏ phiếu → Lên lịch → Triển
 
 main()
   .catch((e) => {
-    console.error('❌ Seed that bai:', e);
+    console.error('❌ Seed thất bại:', e);
     process.exit(1);
   })
   .finally(async () => {

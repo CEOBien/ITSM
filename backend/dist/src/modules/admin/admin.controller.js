@@ -213,7 +213,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('roles/:id'),
     (0, require_permission_decorator_1.RequirePermission)('config', 'rbac'),
-    (0, swagger_1.ApiOperation)({ summary: 'Xoá role (chỉ role không phải system)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Xóa role (chỉ role không phải system)' }),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),

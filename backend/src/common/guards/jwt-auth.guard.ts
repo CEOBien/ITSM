@@ -29,7 +29,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (err || !user) {
       throw new UnauthorizedException({
         code: 'AUTH_001',
-        message: 'Token khong hop le hoac da het han. Vui long dang nhap lai.',
+        message: 'Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.',
       });
     }
     return user;

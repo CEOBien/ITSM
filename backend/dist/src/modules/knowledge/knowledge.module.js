@@ -10,13 +10,13 @@ exports.KnowledgeModule = void 0;
 const common_1 = require("@nestjs/common");
 const knowledge_service_1 = require("./knowledge.service");
 const knowledge_controller_1 = require("./knowledge.controller");
-const system_config_module_1 = require("../../domain/config/system-config.module");
+const permission_module_1 = require("../../domain/permission/permission.module");
 let KnowledgeModule = class KnowledgeModule {
 };
 exports.KnowledgeModule = KnowledgeModule;
 exports.KnowledgeModule = KnowledgeModule = __decorate([
     (0, common_1.Module)({
-        imports: [system_config_module_1.SystemConfigModule],
+        imports: [permission_module_1.PermissionModule],
         controllers: [knowledge_controller_1.KnowledgeController],
         providers: [knowledge_service_1.KnowledgeService],
         exports: [knowledge_service_1.KnowledgeService],

@@ -10,7 +10,7 @@ export class AppController {
    */
   @Get('health')
   @Public()
-  @ApiOperation({ summary: 'Kiem tra trang thai he thong' })
+  @ApiOperation({ summary: 'Kiểm tra trạng thái hệ thống' })
   health(): { status: string; timestamp: string } {
     return { status: 'ok', timestamp: new Date().toISOString() };
   }

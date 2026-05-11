@@ -17,7 +17,7 @@ class UserListQueryDto extends pagination_dto_1.PaginationDto {
 }
 exports.UserListQueryDto = UserListQueryDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Loc theo email hoac ho ten (khong phan biet hoa thuong)' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Lọc theo email hoặc họ tên (không phân biệt hoa thường)' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)

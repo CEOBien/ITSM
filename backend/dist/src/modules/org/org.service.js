@@ -41,7 +41,7 @@ let OrgService = class OrgService {
             },
         });
         if (!unit)
-            throw new common_1.NotFoundException('Don vi to chuc khong ton tai');
+            throw new common_1.NotFoundException('Đơn vị tổ chức không tồn tại');
         return unit;
     }
     async getTree() {

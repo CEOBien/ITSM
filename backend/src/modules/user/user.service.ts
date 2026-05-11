@@ -79,13 +79,13 @@ export class UserService {
       },
     });
 
-    if (!user) throw new NotFoundException('Nguoi dung khong ton tai');
+    if (!user) throw new NotFoundException('Người dùng không tồn tại');
     return user;
   }
 
   async create(dto: CreateUserDto) {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (existing) throw new ConflictException('Email da ton tai trong he thong');
+    if (existing) throw new ConflictException('Email đã tồn tại trong hệ thống');
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 

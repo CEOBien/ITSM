@@ -6,14 +6,14 @@ export declare class NotificationController {
     constructor(notificationService: NotificationService);
     getMyNotifications(user: AuthUser, pagination: PaginationDto): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
+        title: string;
         createdAt: Date;
+        userId: string;
         entityType: string | null;
         channel: string;
-        userId: string;
-        title: string;
-        entityId: string | null;
-        body: string;
         eventCode: string;
+        body: string;
+        entityId: string | null;
         isRead: boolean;
         readAt: Date | null;
     }>>;

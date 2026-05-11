@@ -1,10 +1,13 @@
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { SystemConfigService } from '../../domain/config/system-config.service';
+import { PermissionService } from '../../domain/permission/permission.service';
 import type { CreateArticleDto, UpdateArticleDto, TransitionArticleDto, FeedbackDto, ArticleFilterDto, CreateCategoryDto } from './dto/knowledge.dto';
 export declare class KnowledgeService {
     private readonly prisma;
     private readonly systemConfig;
-    constructor(prisma: PrismaService, systemConfig: SystemConfigService);
+    private readonly permissionService;
+    constructor(prisma: PrismaService, systemConfig: SystemConfigService, permissionService: PermissionService);
+    getUserPermissions(userId: string): Promise<Set<string>>;
     getCategories(): Promise<({
         children: {
             id: string;

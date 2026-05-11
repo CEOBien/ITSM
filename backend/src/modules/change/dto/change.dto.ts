@@ -11,44 +11,44 @@ import {
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 export class CreateChangeDto {
-  @ApiProperty({ example: 'Nang cap Core Banking len phien ban 5.2' })
+  @ApiProperty({ example: 'Nâng cấp Core Banking lên phiên bản 5.2' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   @Transform(({ value }) => (value as string)?.trim())
   title: string = '';
 
-  @ApiProperty({ example: 'Mo ta chi tiet thay doi...' })
+  @ApiProperty({ example: 'Mô tả chi tiết thay đổi...' })
   @IsString()
   @IsNotEmpty()
   description: string = '';
 
-  @ApiProperty({ description: 'Loai change (doc tu CHANGE_TYPE lookup)', example: 'NORMAL' })
+  @ApiProperty({ description: 'Loại change (đọc từ CHANGE_TYPE lookup)', example: 'NORMAL' })
   @IsString()
   @IsNotEmpty()
   typeCode: string = '';
 
-  @ApiProperty({ description: 'Muc do rui ro (doc tu RISK_LEVEL lookup)', example: 'MEDIUM' })
+  @ApiProperty({ description: 'Mức độ rủi ro (đọc từ RISK_LEVEL lookup)', example: 'MEDIUM' })
   @IsString()
   @IsNotEmpty()
   riskLevel: string = '';
 
-  @ApiProperty({ description: 'Ke hoach hoan nguyen neu that bai' })
+  @ApiProperty({ description: 'Kế hoạch hoàn nguyên nếu thất bại' })
   @IsString()
   @IsNotEmpty()
   rollbackPlan: string = '';
 
-  @ApiProperty({ description: 'Ke hoach trien khai chi tiet' })
+  @ApiProperty({ description: 'Kế hoạch triển khai chi tiết' })
   @IsString()
   @IsNotEmpty()
   implementationPlan: string = '';
 
-  @ApiPropertyOptional({ description: 'UUID don vi phu trach' })
+  @ApiPropertyOptional({ description: 'UUID đơn vị phụ trách' })
   @IsOptional()
   @IsUUID()
   orgUnitId?: string;
 
-  @ApiPropertyOptional({ description: 'Thoi diem du kien trien khai', example: '2026-04-20T10:00:00Z' })
+  @ApiPropertyOptional({ description: 'Thời điểm dự kiến triển khai', example: '2026-04-20T10:00:00Z' })
   @IsOptional()
   @IsDateString()
   scheduledAt?: string;
@@ -57,12 +57,12 @@ export class CreateChangeDto {
 export class UpdateChangeDto extends PartialType(CreateChangeDto) {}
 
 export class VoteChangeDto {
-  @ApiProperty({ enum: ['APPROVE', 'REJECT'], description: 'Ket qua vote' })
+  @ApiProperty({ enum: ['APPROVE', 'REJECT'], description: 'Kết quả vote' })
   @IsString()
   @IsNotEmpty()
   vote: 'APPROVE' | 'REJECT' = 'APPROVE';
 
-  @ApiPropertyOptional({ description: 'Ghi chu ly do' })
+  @ApiPropertyOptional({ description: 'Ghi chú lý do' })
   @IsOptional()
   @IsString()
   @MaxLength(1000)
@@ -70,7 +70,7 @@ export class VoteChangeDto {
 }
 
 export class ScheduleChangeDto {
-  @ApiProperty({ description: 'Thoi diem trien khai', example: '2026-04-20T10:00:00Z' })
+  @ApiProperty({ description: 'Thời điểm triển khai', example: '2026-04-20T10:00:00Z' })
   @IsDateString()
   scheduledAt: string = '';
 
@@ -81,7 +81,7 @@ export class ScheduleChangeDto {
 }
 
 export class CompleteChangeDto {
-  @ApiPropertyOptional({ description: 'Ghi chu ket qua trien khai' })
+  @ApiPropertyOptional({ description: 'Ghi chú kết quả triển khai' })
   @IsOptional()
   @IsString()
   @MaxLength(2000)
@@ -125,9 +125,9 @@ export class ChangeFilterDto extends PaginationDto {
 }
 
 export class ChangeAvailableActionDto {
-  @ApiPropertyOptional({ description: 'Trang thai dich cua transition' })
+  @ApiPropertyOptional({ description: 'Trạng thái đích của transition' })
   toStatus?: string;
 
-  @ApiPropertyOptional({ description: 'Nhan hien thi action' })
+  @ApiPropertyOptional({ description: 'Nhãn hiển thị action' })
   label?: string;
 }

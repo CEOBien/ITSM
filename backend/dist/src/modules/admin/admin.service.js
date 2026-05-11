@@ -109,7 +109,7 @@ let AdminService = class AdminService {
         if (!role)
             throw new common_1.NotFoundException('Role không tồn tại');
         if (role.isSystem)
-            throw new common_1.BadRequestException('Không thể xoá role hệ thống');
+            throw new common_1.BadRequestException('Không thể xóa role hệ thống');
         return this.prisma.role.delete({ where: { id } });
     }
     async setRolePermissions(roleId, permissionIds) {

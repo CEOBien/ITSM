@@ -124,7 +124,7 @@ export class NotificationService {
 
     if (!incident.assignedGroupId) {
       this.logger.debug(
-        `incident.created: bo qua thong bao — ticket ${incident.ticketNo} chua gan nhom xu ly`,
+        `incident.created: bỏ qua thông báo — ticket ${incident.ticketNo} chưa gán nhóm xử lý`,
       );
       return;
     }
@@ -135,7 +135,7 @@ export class NotificationService {
         select: { id: true, name: true, email: true },
       });
       if (!group) {
-        this.logger.warn(`incident.created: khong tim thay nhom ${incident.assignedGroupId}`);
+        this.logger.warn(`incident.created: không tìm thấy nhóm ${incident.assignedGroupId}`);
         return;
       }
 
@@ -183,7 +183,7 @@ export class NotificationService {
               }),
             })
             .catch((e: Error) =>
-              this.logger.warn(`Khong gui email ticket moi cho ${m.user.email}: ${e.message}`),
+              this.logger.warn(`Không gửi email ticket mới cho ${m.user.email}: ${e.message}`),
             );
         }
       }
@@ -203,14 +203,14 @@ export class NotificationService {
               detailUrl,
             }),
           })
-          .catch((e: Error) => this.logger.warn(`Khong gui email hop thu nhom ${groupMail}: ${e.message}`));
+          .catch((e: Error) => this.logger.warn(`Không gửi email hộp thư nhóm ${groupMail}: ${e.message}`));
       }
 
       this.logger.log(
-        `incident.created: da thong bao ${memberNotified} thanh vien + hop thu nhom=${Boolean(groupMail)} — ${incident.ticketNo}`,
+        `incident.created: đã thông báo ${memberNotified} thành viên + hộp thư nhóm=${Boolean(groupMail)} — ${incident.ticketNo}`,
       );
     } catch (error) {
-      this.logger.error('Loi xu ly incident.created (thong bao nhom):', error);
+      this.logger.error('Lỗi xử lý incident.created (thông báo nhóm):', error);
     }
   }
 
@@ -238,7 +238,7 @@ export class NotificationService {
         entity_id: payload.incident.id,
       });
     } catch (error) {
-      this.logger.error('Loi gui thong bao incident transitioned:', error);
+      this.logger.error('Lỗi gửi thông báo incident transitioned:', error);
     }
   }
 
@@ -258,7 +258,7 @@ export class NotificationService {
         entity_id: payload.change.id,
       });
     } catch (error) {
-      this.logger.error('Loi gui thong bao change submitted:', error);
+      this.logger.error('Lỗi gửi thông báo change submitted:', error);
     }
   }
 
@@ -280,7 +280,7 @@ export class NotificationService {
         result: payload.result,
       });
     } catch (error) {
-      this.logger.error('Loi gui thong bao change vote:', error);
+      this.logger.error('Lỗi gửi thông báo change vote:', error);
     }
   }
 
@@ -331,16 +331,16 @@ export class NotificationService {
               }),
             })
             .catch((e: Error) =>
-              this.logger.warn(`Khong gui duoc email SLA warning cho ${recipient.email}: ${e.message}`),
+              this.logger.warn(`Không gửi được email SLA warning cho ${recipient.email}: ${e.message}`),
             );
         }
       }
 
       this.logger.warn(
-        `Da gui canh bao SLA cho ${recipients.length} nguoi - ticket ${payload.ticketNo}`,
+        `Đã gửi cảnh báo SLA cho ${recipients.length} người — ticket ${payload.ticketNo}`,
       );
     } catch (error) {
-      this.logger.error('Loi xu ly SLA warning event:', error);
+      this.logger.error('Lỗi xử lý SLA warning event:', error);
     }
   }
 
@@ -357,7 +357,7 @@ export class NotificationService {
   }) {
     try {
       const title = `🚨 Vi phạm SLA: ${payload.ticketNo}`;
-      const body = `Ticket "${payload.title}" đã vi phạm SLA và được tự động leo thang. Yêu cầu xử lý khẩn cấp.`;
+      const body = `Ticket "${payload.title}" đã vi phạm SLA và được tự động leo thăng. Yêu cầu xử lý khẩn cấp.`;
 
       const recipients = await this.collectSlaRecipients(null, payload.assignedGroupId, 'incident:escalate:all');
 
@@ -385,12 +385,12 @@ export class NotificationService {
               }),
             })
             .catch((e: Error) =>
-              this.logger.warn(`Khong gui duoc email SLA breached cho ${recipient.email}: ${e.message}`),
+              this.logger.warn(`Không gửi được email SLA breached cho ${recipient.email}: ${e.message}`),
             );
         }
       }
     } catch (error) {
-      this.logger.error('Loi xu ly SLA breached event:', error);
+      this.logger.error('Lỗi xử lý SLA breached event:', error);
     }
   }
 
@@ -558,7 +558,7 @@ export class NotificationService {
             bodyPlain: body,
           });
           await this.mail.send({ to: recipient.email, subject, html }).catch((e: Error) => {
-            this.logger.warn(`Khong gui duoc email cho ${recipient.email}: ${e.message}`);
+            this.logger.warn(`Không gửi được email cho ${recipient.email}: ${e.message}`);
           });
         }
       }

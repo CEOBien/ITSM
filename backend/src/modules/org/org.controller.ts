@@ -10,19 +10,19 @@ export class OrgController {
   constructor(private readonly orgService: OrgService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lay danh sach don vi to chuc' })
+  @ApiOperation({ summary: 'Lấy danh sách đơn vị tổ chức' })
   findAll() {
     return this.orgService.findAll();
   }
 
   @Get('tree')
-  @ApiOperation({ summary: 'Lay cay to chuc phan cap' })
+  @ApiOperation({ summary: 'Lấy cây tổ chức phân cấp' })
   getTree() {
     return this.orgService.getTree();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Lay chi tiet don vi' })
+  @ApiOperation({ summary: 'Lấy chi tiết đơn vị' })
   findOne(@Param('id') id: string) {
     return this.orgService.findOne(id);
   }

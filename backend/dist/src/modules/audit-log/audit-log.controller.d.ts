@@ -7,14 +7,14 @@ export declare class AuditLogController {
     constructor(auditLogService: AuditLogService);
     findAll(filter: AuditLogFilterDto): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
+        createdAt: Date;
+        note: string | null;
         entityType: string;
-        entityId: string;
         action: string;
+        entityId: string;
         oldValue: import("@prisma/client/runtime/client").JsonValue | null;
         newValue: import("@prisma/client/runtime/client").JsonValue | null;
         actorId: string | null;
-        note: string | null;
-        createdAt: Date;
     } & {
         actor: {
             id: string;

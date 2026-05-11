@@ -18,44 +18,44 @@ class AuditLogFilterDto extends pagination_dto_1.PaginationDto {
 }
 exports.AuditLogFilterDto = AuditLogFilterDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Loai entity: INCIDENT | CHANGE | USER' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Loại entity: INCIDENT | CHANGE | USER' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "entityType", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'ID cua entity cu the' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'ID của entity cụ thể' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "entityId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'ID nguoi thuc hien hanh dong' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'ID người thực hiện hành động' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "actorId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Loai hanh dong: CREATED | STATUS_CHANGED | ASSIGNED | ...' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Loại hành động: CREATED | STATUS_CHANGED | ASSIGNED | ...' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "action", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Tu ngay (ISO 8601)', example: '2026-01-01' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Từ ngày (ISO 8601)', example: '2026-01-01' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "from", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Den ngay (ISO 8601)', example: '2026-12-31' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Đến ngày (ISO 8601)', example: '2026-12-31' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], AuditLogFilterDto.prototype, "to", void 0);
 __decorate([
     (0, swagger_1.ApiPropertyOptional)({
-        description: 'Dinh dang xuat: json (mac dinh) | csv | xlsx',
+        description: 'Định dạng xuất: json (mặc định) | csv | xlsx',
         enum: ['json', 'csv', 'xlsx'],
         default: 'json',
     }),

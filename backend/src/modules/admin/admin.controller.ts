@@ -118,7 +118,7 @@ export class AdminController {
 
   @Delete('roles/:id')
   @RequirePermission('config', 'rbac')
-  @ApiOperation({ summary: 'Xoá role (chỉ role không phải system)' })
+  @ApiOperation({ summary: 'Xóa role (chỉ role không phải system)' })
   deleteRole(@Param('id') id: string) {
     return this.adminService.deleteRole(id);
   }

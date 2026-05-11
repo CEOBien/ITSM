@@ -13,6 +13,7 @@ exports.KnowledgeService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../infra/prisma/prisma.service");
 const system_config_service_1 = require("../../domain/config/system-config.service");
+const permission_service_1 = require("../../domain/permission/permission.service");
 const pagination_dto_1 = require("../../common/dto/pagination.dto");
 const VALID_TRANSITIONS = {
     DRAFT: ['REVIEW', 'PUBLISHED'],
@@ -21,9 +22,13 @@ const VALID_TRANSITIONS = {
     ARCHIVED: ['DRAFT'],
 };
 let KnowledgeService = class KnowledgeService {
-    constructor(prisma, systemConfig) {
+    constructor(prisma, systemConfig, permissionService) {
         this.prisma = prisma;
         this.systemConfig = systemConfig;
+        this.permissionService = permissionService;
+    }
+    async getUserPermissions(userId) {
+        return this.permissionService.getUserPermissions(userId);
     }
     async getCategories() {
         return this.prisma.knowledgeCategory.findMany({
@@ -44,7 +49,7 @@ let KnowledgeService = class KnowledgeService {
     async deleteCategory(id) {
         const count = await this.prisma.knowledgeArticle.count({ where: { categoryId: id } });
         if (count > 0)
-            throw new common_1.BadRequestException('Danh mục còn bài viết, không thể xoá');
+            throw new common_1.BadRequestException('Danh mục còn bài viết, không thể xóa');
         return this.prisma.knowledgeCategory.update({ where: { id }, data: { isActive: false } });
     }
     async findAll(filters, viewerRole) {
@@ -186,6 +191,20 @@ let KnowledgeService = class KnowledgeService {
         if (!allowed.includes(dto.toStatus)) {
             throw new common_1.BadRequestException(`Không thể chuyển từ ${article.status} sang ${dto.toStatus}`);
         }
+        const permissions = await this.permissionService.getUserPermissions(actorId);
+        const canWrite = permissions.has('knowledge:write:all') || permissions.has('knowledge:write:group') || permissions.has('knowledge:write:own');
+        const canReview = permissions.has('knowledge:review:all') || permissions.has('knowledge:review:group') || permissions.has('knowledge:review:own');
+        const isDraftToReview = article.status === 'DRAFT' && dto.toStatus === 'REVIEW';
+        if (isDraftToReview) {
+            if (!canWrite && !canReview) {
+                throw new common_1.ForbiddenException('Cần quyền tạo/sửa bài viết để gửi duyệt');
+            }
+        }
+        else {
+            if (!canReview) {
+                throw new common_1.ForbiddenException('Cần quyền duyệt bài viết để thực hiện thao tác này');
+            }
+        }
         const data = { status: dto.toStatus };
         if (dto.toStatus === 'PUBLISHED') {
             data.publishedAt = new Date();
@@ -269,6 +288,7 @@ exports.KnowledgeService = KnowledgeService;
 exports.KnowledgeService = KnowledgeService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        system_config_service_1.SystemConfigService])
+        system_config_service_1.SystemConfigService,
+        permission_service_1.PermissionService])
 ], KnowledgeService);
 //# sourceMappingURL=knowledge.service.js.map

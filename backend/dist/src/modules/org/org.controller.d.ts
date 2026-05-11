@@ -5,54 +5,54 @@ export declare class OrgController {
     findAll(): Promise<({
         children: {
             id: string;
-            code: string;
             name: string;
-            level: number;
-            parentId: string | null;
             description: string | null;
+            parentId: string | null;
             isActive: boolean;
             createdAt: Date;
+            code: string;
+            level: number;
         }[];
     } & {
         id: string;
-        code: string;
         name: string;
-        level: number;
-        parentId: string | null;
         description: string | null;
+        parentId: string | null;
         isActive: boolean;
         createdAt: Date;
+        code: string;
+        level: number;
     })[]>;
     getTree(): Promise<{
         id: string;
-        code: string;
         name: string;
-        level: number;
-        parentId: string | null;
         description: string | null;
+        parentId: string | null;
         isActive: boolean;
         createdAt: Date;
+        code: string;
+        level: number;
     }[]>;
     findOne(id: string): Promise<{
         parent: {
             id: string;
-            code: string;
             name: string;
-            level: number;
-            parentId: string | null;
             description: string | null;
+            parentId: string | null;
             isActive: boolean;
             createdAt: Date;
+            code: string;
+            level: number;
         } | null;
         children: {
             id: string;
-            code: string;
             name: string;
-            level: number;
-            parentId: string | null;
             description: string | null;
+            parentId: string | null;
             isActive: boolean;
             createdAt: Date;
+            code: string;
+            level: number;
         }[];
         users: {
             id: string;
@@ -61,12 +61,12 @@ export declare class OrgController {
         }[];
     } & {
         id: string;
-        code: string;
         name: string;
-        level: number;
-        parentId: string | null;
         description: string | null;
+        parentId: string | null;
         isActive: boolean;
         createdAt: Date;
+        code: string;
+        level: number;
     }>;
 }

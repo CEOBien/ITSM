@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
-/** Chuoi rong / null -> undefined de @IsOptional() bo qua validator tiep theo */
+/** Chuỗi rỗng / null -> undefined để @IsOptional() bỏ qua validator tiếp theo */
 function emptyToUndefined({ value }: { value: unknown }): unknown {
   if (value === '' || value === null || value === undefined) return undefined;
   return typeof value === 'string' ? value.trim() : value;
@@ -16,7 +16,7 @@ export class CreateAssignmentGroupDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   name!: string;
 
-  @ApiProperty({ example: 'SD_L1', description: 'Ma nhom — backend se chuan hoa IN HOA' })
+  @ApiProperty({ example: 'SD_L1', description: 'Mã nhóm — backend sẽ chuẩn hóa IN HOA' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(64)
@@ -30,7 +30,7 @@ export class CreateAssignmentGroupDto {
   @MaxLength(2000)
   description?: string;
 
-  @ApiPropertyOptional({ description: 'Hop thu nhom (tuy chon)' })
+  @ApiPropertyOptional({ description: 'Hộp thư nhóm (tùy chọn)' })
   @Transform(emptyToUndefined)
   @IsOptional()
   @IsEmail()
@@ -60,7 +60,7 @@ export class UpdateAssignmentGroupDto {
 }
 
 export class AddMemberDto {
-  @ApiProperty({ description: 'UUID nguoi dung can them vao nhom' })
+  @ApiProperty({ description: 'UUID người dùng cần thêm vào nhóm' })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsUUID()
   userId!: string;

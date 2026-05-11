@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { SystemConfigService } from '../../domain/config/system-config.service';
+import { PermissionService } from '../../domain/permission/permission.service';
 import { createPaginatedResult } from '../../common/dto/pagination.dto';
 import type {
   CreateArticleDto,
@@ -30,7 +31,13 @@ export class KnowledgeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly systemConfig: SystemConfigService,
+    private readonly permissionService: PermissionService,
   ) {}
+
+  /** Proxy để controller có thể kiểm tra quyền mà không cần inject thêm PermissionService */
+  async getUserPermissions(userId: string): Promise<Set<string>> {
+    return this.permissionService.getUserPermissions(userId);
+  }
 
   // ─── Categories ────────────────────────────────────────────────
 
@@ -55,7 +62,7 @@ export class KnowledgeService {
 
   async deleteCategory(id: string) {
     const count = await this.prisma.knowledgeArticle.count({ where: { categoryId: id } });
-    if (count > 0) throw new BadRequestException('Danh mục còn bài viết, không thể xoá');
+    if (count > 0) throw new BadRequestException('Danh mục còn bài viết, không thể xóa');
     return this.prisma.knowledgeCategory.update({ where: { id }, data: { isActive: false } });
   }
 
@@ -220,6 +227,25 @@ export class KnowledgeService {
       throw new BadRequestException(
         `Không thể chuyển từ ${article.status} sang ${dto.toStatus}`,
       );
+    }
+
+    // Phân quyền theo loại transition:
+    // DRAFT → REVIEW: tác giả (knowledge:write) có thể gửi bài đi duyệt
+    // Các transition còn lại: yêu cầu quyền duyệt (knowledge:review)
+    const permissions = await this.permissionService.getUserPermissions(actorId);
+    const canWrite  = permissions.has('knowledge:write:all') || permissions.has('knowledge:write:group') || permissions.has('knowledge:write:own');
+    const canReview = permissions.has('knowledge:review:all') || permissions.has('knowledge:review:group') || permissions.has('knowledge:review:own');
+
+    const isDraftToReview = article.status === 'DRAFT' && dto.toStatus === 'REVIEW';
+
+    if (isDraftToReview) {
+      if (!canWrite && !canReview) {
+        throw new ForbiddenException('Cần quyền tạo/sửa bài viết để gửi duyệt');
+      }
+    } else {
+      if (!canReview) {
+        throw new ForbiddenException('Cần quyền duyệt bài viết để thực hiện thao tác này');
+      }
     }
 
     const data: Prisma.KnowledgeArticleUpdateInput = { status: dto.toStatus };

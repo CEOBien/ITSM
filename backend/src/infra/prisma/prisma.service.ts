@@ -28,12 +28,12 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit() {
     await this.$connect();
-    this.logger.log('Ket noi database thanh cong');
+    this.logger.log('Kết nối database thành công');
   }
 
   async onModuleDestroy() {
     await this.$disconnect();
     await this.pool.end();
-    this.logger.log('Ngat ket noi database');
+    this.logger.log('Ngắt kết nối database');
   }
 }

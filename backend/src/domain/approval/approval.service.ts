@@ -33,7 +33,7 @@ export class ApprovalService {
 
     if (!config) {
       throw new NotFoundException(
-        `Khong co approval config cho ${entityType}:${changeTypeCode}`,
+        `Không có cấu hình phê duyệt cho ${entityType}:${changeTypeCode}`,
       );
     }
 
@@ -51,7 +51,7 @@ export class ApprovalService {
       include: { approvals: true },
     });
 
-    if (!change) throw new NotFoundException(`Change ${changeId} khong ton tai`);
+    if (!change) throw new NotFoundException(`Change ${changeId} không tồn tại`);
 
     const policy = await this.getPolicy('CHANGE', change.typeCode);
 

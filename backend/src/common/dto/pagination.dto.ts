@@ -3,17 +3,17 @@ import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
 /**
- * PaginationDto — query params chung cho moi List API
+ * PaginationDto — query params chung cho mọi List API
  */
 export class PaginationDto {
-  @ApiPropertyOptional({ description: 'So trang (bat dau tu 1)', default: 1, minimum: 1 })
+  @ApiPropertyOptional({ description: 'Số trang (bắt đầu từ 1)', default: 1, minimum: 1 })
   @IsOptional()
   @IsInt()
   @Min(1)
   @Transform(({ value }) => parseInt(value as string, 10))
   page: number = 1;
 
-  @ApiPropertyOptional({ description: 'So ban ghi moi trang', default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({ description: 'Số bản ghi mỗi trang', default: 20, minimum: 1, maximum: 100 })
   @IsOptional()
   @IsInt()
   @Min(1)
@@ -23,7 +23,7 @@ export class PaginationDto {
 }
 
 /**
- * Ket qua phan trang
+ * Kết quả phân trang
  */
 export interface PaginatedResult<T> {
   data: T[];
@@ -34,7 +34,7 @@ export interface PaginatedResult<T> {
 }
 
 /**
- * Helper tao paginated result
+ * Helper tạo paginated result
  */
 export function createPaginatedResult<T>(
   data: T[],

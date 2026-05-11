@@ -31,18 +31,18 @@ let MailService = MailService_1 = class MailService {
                 secure: false,
                 auth: { user: smtpUser, pass: smtpPass },
             });
-            this.logger.log('SMTP da duoc cau hinh — email se duoc gui that');
+            this.logger.log('SMTP đã được cấu hình — email sẽ được gửi thật');
         }
         else if (!mailEnabled) {
-            this.logger.log('Email bi tat (MAIL_ENABLED=false) — moi lenh gui se bi bo qua');
+            this.logger.log('Email bị tắt (MAIL_ENABLED=false) — mọi lệnh gửi sẽ bị bỏ qua');
         }
         else {
-            this.logger.log('Email chua cau hinh (thieu SMTP_USER hoac SMTP_PASS) — moi lenh gui se bi bo qua');
+            this.logger.log('Email chưa cấu hình (thiếu SMTP_USER hoặc SMTP_PASS) — mọi lệnh gửi sẽ bị bỏ qua');
         }
     }
     async send(options) {
         if (!this.isConfigured || !this.transporter) {
-            this.logger.debug(`[DEV] Bo qua gui email toi: ${Array.isArray(options.to) ? options.to.join(',') : options.to} — chu de: ${options.subject}`);
+            this.logger.debug(`[DEV] Bỏ qua gửi email tới: ${Array.isArray(options.to) ? options.to.join(',') : options.to} — chủ đề: ${options.subject}`);
             return;
         }
         const from = this.config.get('SMTP_USER', 'noreply@bank.com');
@@ -53,10 +53,10 @@ let MailService = MailService_1 = class MailService {
                 subject: options.subject,
                 html: options.html,
             });
-            this.logger.log(`Da gui email den: ${Array.isArray(options.to) ? options.to.join(',') : options.to}`);
+            this.logger.log(`Đã gửi email đến: ${Array.isArray(options.to) ? options.to.join(',') : options.to}`);
         }
         catch (error) {
-            this.logger.error('Loi gui email:', error);
+            this.logger.error('Lỗi gửi email:', error);
             throw error;
         }
     }

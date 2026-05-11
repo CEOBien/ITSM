@@ -39,7 +39,7 @@ let NotificationController = class NotificationController {
 exports.NotificationController = NotificationController;
 __decorate([
     (0, common_1.Get)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Lay danh sach notification cua toi' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Lấy danh sách thông báo của tôi' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
@@ -48,7 +48,7 @@ __decorate([
 ], NotificationController.prototype, "getMyNotifications", null);
 __decorate([
     (0, common_1.Get)('unread-count'),
-    (0, swagger_1.ApiOperation)({ summary: 'Dem so notification chua doc' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Đếm số thông báo chưa đọc' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -56,7 +56,7 @@ __decorate([
 ], NotificationController.prototype, "getUnreadCount", null);
 __decorate([
     (0, common_1.Patch)(':id/read'),
-    (0, swagger_1.ApiOperation)({ summary: 'Danh dau notification da doc' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Đánh dấu thông báo đã đọc' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, current_user_decorator_1.CurrentUser)()),
     __metadata("design:type", Function),
@@ -65,7 +65,7 @@ __decorate([
 ], NotificationController.prototype, "markAsRead", null);
 __decorate([
     (0, common_1.Patch)('read-all'),
-    (0, swagger_1.ApiOperation)({ summary: 'Danh dau tat ca notification da doc' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Đánh dấu tất cả thông báo đã đọc' }),
     __param(0, (0, current_user_decorator_1.CurrentUser)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),

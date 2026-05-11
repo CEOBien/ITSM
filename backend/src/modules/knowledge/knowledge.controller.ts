@@ -40,7 +40,7 @@ export class KnowledgeController {
 
   @Delete('categories/:id')
   @RequirePermission('knowledge', 'manage')
-  @ApiOperation({ summary: 'Xoá danh mục (chỉ khi không còn bài viết)' })
+  @ApiOperation({ summary: 'Xóa danh mục (chỉ khi không còn bài viết)' })
   deleteCategory(@Param('id') id: string) {
     return this.knowledgeService.deleteCategory(id);
   }
@@ -50,8 +50,21 @@ export class KnowledgeController {
   @Get()
   @RequirePermission('knowledge', 'read')
   @ApiOperation({ summary: 'Lấy danh sách bài viết tri thức' })
-  findAll(@Query() filters: ArticleFilterDto, @CurrentUser() user: AuthUser) {
-    return this.knowledgeService.findAll(filters, user ? 'author' : 'reader');
+  async findAll(@Query() filters: ArticleFilterDto, @CurrentUser() user: AuthUser) {
+    // Xác định viewerRole dựa trên quyền thực tế:
+    // - Có knowledge:review hoặc knowledge:manage → thấy mọi trạng thái (author/admin)
+    // - Chỉ có knowledge:read/write → chỉ thấy PUBLISHED
+    let viewerRole: 'author' | 'reader' = 'reader';
+    if (user) {
+      const permissions = await this.knowledgeService.getUserPermissions(user.id);
+      const canReview = permissions.has('knowledge:review:all') || permissions.has('knowledge:review:group');
+      const canManage = permissions.has('knowledge:manage:all');
+      const canWrite  = permissions.has('knowledge:write:all') || permissions.has('knowledge:write:group');
+      // Reviewer/Manager/Writer thấy mọi bài (để quản lý / gửi duyệt)
+      // L1/end_user/viewer chỉ có knowledge:read → reader (chỉ thấy PUBLISHED)
+      if (canReview || canManage || canWrite) viewerRole = 'author';
+    }
+    return this.knowledgeService.findAll(filters, viewerRole);
   }
 
   @Post()
@@ -87,7 +100,7 @@ export class KnowledgeController {
   }
 
   @Post(':id/transition')
-  @RequirePermission('knowledge', 'review')
+  @RequirePermission('knowledge', 'write')
   @ApiOperation({ summary: 'Chuyển trạng thái bài viết (DRAFT → REVIEW → PUBLISHED → ARCHIVED)' })
   transition(
     @Param('id') id: string,

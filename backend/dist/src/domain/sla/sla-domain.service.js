@@ -30,7 +30,7 @@ let SlaDomainService = SlaDomainService_1 = class SlaDomainService {
             where: { entityType, priorityCode, isActive: true },
         });
         if (!rule) {
-            throw new common_1.NotFoundException(`Khong tim thay SLA rule cho ${entityType}:${priorityCode}`);
+            throw new common_1.NotFoundException(`Không tìm thấy quy tắc SLA cho ${entityType}:${priorityCode}`);
         }
         await this.cache.set(cacheKey, rule, this.CACHE_TTL);
         return rule;

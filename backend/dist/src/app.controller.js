@@ -22,7 +22,7 @@ exports.AppController = AppController;
 __decorate([
     (0, common_1.Get)('health'),
     (0, public_decorator_1.Public)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Kiem tra trang thai he thong' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Kiểm tra trạng thái hệ thống' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Object)

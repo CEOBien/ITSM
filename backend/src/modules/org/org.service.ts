@@ -34,7 +34,7 @@ export class OrgService {
       },
     });
 
-    if (!unit) throw new NotFoundException('Don vi to chuc khong ton tai');
+    if (!unit) throw new NotFoundException('Đơn vị tổ chức không tồn tại');
     return unit;
   }
 

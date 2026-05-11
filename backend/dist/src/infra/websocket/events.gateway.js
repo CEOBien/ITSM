@@ -30,7 +30,7 @@ let EventsGateway = EventsGateway_1 = class EventsGateway {
     handleConnection(client) {
         const token = client.handshake.auth?.token;
         if (!token) {
-            this.logger.warn(`Client ${client.id} ket noi khong co token — ngat ket noi`);
+            this.logger.warn(`Client ${client.id} kết nối không có token — ngắt kết nối`);
             client.disconnect(true);
             return;
         }
@@ -40,25 +40,25 @@ let EventsGateway = EventsGateway_1 = class EventsGateway {
             const userId = payload.sub;
             this.socketUserMap.set(client.id, userId);
             void client.join(`user:${userId}`);
-            this.logger.log(`Client ${client.id} ket noi — userId: ${userId}`);
+            this.logger.log(`Client ${client.id} kết nối — userId: ${userId}`);
         }
         catch {
-            this.logger.warn(`Client ${client.id} token khong hop le — ngat ket noi`);
+            this.logger.warn(`Client ${client.id} token không hợp lệ — ngắt kết nối`);
             client.disconnect(true);
         }
     }
     handleDisconnect(client) {
         const userId = this.socketUserMap.get(client.id);
         this.socketUserMap.delete(client.id);
-        this.logger.log(`Client ${client.id} ngat ket noi${userId ? ` (userId: ${userId})` : ''}`);
+        this.logger.log(`Client ${client.id} ngắt kết nối${userId ? ` (userId: ${userId})` : ''}`);
     }
     handleJoin(client) {
         const userId = this.socketUserMap.get(client.id);
         if (!userId) {
             client.disconnect(true);
-            return { success: false, message: 'Chua xac thuc' };
+            return { success: false, message: 'Chưa xác thực' };
         }
-        this.logger.log(`User ${userId} da trong room (xac thuc qua JWT)`);
+        this.logger.log(`User ${userId} đã vào room (xác thực qua JWT)`);
         return { success: true, userId };
     }
     sendToUser(userId, event, data) {

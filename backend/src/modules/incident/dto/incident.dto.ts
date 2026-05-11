@@ -10,35 +10,35 @@ import {
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 export class CreateIncidentDto {
-  @ApiProperty({ example: 'Core Banking bi loi dang nhap' })
+  @ApiProperty({ example: 'Core Banking bị lỗi đăng nhập' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   @Transform(({ value }) => (value as string)?.trim())
   title: string = '';
 
-  @ApiProperty({ example: 'Nguoi dung khong the dang nhap vao he thong Core Banking tu 10h sang.' })
+  @ApiProperty({ example: 'Người dùng không thể đăng nhập vào hệ thống Core Banking từ 10h sáng.' })
   @IsString()
   @IsNotEmpty()
   @Transform(({ value }) => (value as string)?.trim())
   description: string = '';
 
-  @ApiProperty({ description: 'Ma muc do anh huong (doc tu lookup_values GROUP=IMPACT_LEVEL)', example: 'HIGH' })
+  @ApiProperty({ description: 'Mã mức độ ảnh hưởng (đọc từ lookup_values GROUP=IMPACT_LEVEL)', example: 'HIGH' })
   @IsString()
   @IsNotEmpty()
   impactCode: string = '';
 
-  @ApiProperty({ description: 'Ma muc do khan cap (doc tu lookup_values GROUP=URGENCY_LEVEL)', example: 'HIGH' })
+  @ApiProperty({ description: 'Mã mức độ khẩn cấp (đọc từ lookup_values GROUP=URGENCY_LEVEL)', example: 'HIGH' })
   @IsString()
   @IsNotEmpty()
   urgencyCode: string = '';
 
-  @ApiProperty({ description: 'Ma danh muc su co (doc tu lookup_values GROUP=CATEGORY)', example: 'CORE_BANKING' })
+  @ApiProperty({ description: 'Mã danh mục sự cố (đọc từ lookup_values GROUP=CATEGORY)', example: 'CORE_BANKING' })
   @IsString()
   @IsNotEmpty()
   categoryCode: string = '';
 
-  @ApiPropertyOptional({ description: 'UUID nhom duoc phan cong xu ly' })
+  @ApiPropertyOptional({ description: 'UUID nhóm được phân công xử lý' })
   @IsOptional()
   @IsUUID()
   assignedGroupId?: string;
@@ -47,11 +47,11 @@ export class CreateIncidentDto {
 export class UpdateIncidentDto extends PartialType(CreateIncidentDto) {}
 
 export class AssignIncidentDto {
-  @ApiProperty({ description: 'UUID nhom duoc phan cong' })
+  @ApiProperty({ description: 'UUID nhóm được phân công' })
   @IsUUID()
   assignedGroupId: string = '';
 
-  @ApiPropertyOptional({ description: 'UUID ca nhan duoc phan cong' })
+  @ApiPropertyOptional({ description: 'UUID cá nhân được phân công' })
   @IsOptional()
   @IsUUID()
   assignedUserId?: string;
@@ -64,12 +64,12 @@ export class AssignIncidentDto {
 }
 
 export class TransitionIncidentDto {
-  @ApiProperty({ description: 'Trang thai moi muon chuyen den', example: 'IN_PROGRESS' })
+  @ApiProperty({ description: 'Trạng thái mới muốn chuyển đến', example: 'IN_PROGRESS' })
   @IsString()
   @IsNotEmpty()
   toStatus: string = '';
 
-  @ApiPropertyOptional({ description: 'Ghi chu ly do chuyen trang thai' })
+  @ApiPropertyOptional({ description: 'Ghi chú lý do chuyển trạng thái' })
   @IsOptional()
   @IsString()
   @MaxLength(1000)
@@ -77,7 +77,7 @@ export class TransitionIncidentDto {
 }
 
 export class ResolveIncidentDto {
-  @ApiProperty({ description: 'Ghi chu ket qua giai quyet' })
+  @ApiProperty({ description: 'Ghi chú kết quả giải quyết' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
@@ -85,7 +85,7 @@ export class ResolveIncidentDto {
 }
 
 export class TakeIncidentDto {
-  @ApiPropertyOptional({ description: 'Ghi chu khi tiep nhan xu ly' })
+  @ApiPropertyOptional({ description: 'Ghi chú khi tiếp nhận xử lý' })
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -93,11 +93,11 @@ export class TakeIncidentDto {
 }
 
 export class TransferGroupDto {
-  @ApiProperty({ description: 'UUID nhom moi chuyen sang' })
+  @ApiProperty({ description: 'UUID nhóm mới chuyển sang' })
   @IsUUID()
   groupId: string = '';
 
-  @ApiPropertyOptional({ description: 'Ly do chuyen nhom' })
+  @ApiPropertyOptional({ description: 'Lý do chuyển nhóm' })
   @IsOptional()
   @IsString()
   @MaxLength(1000)
@@ -112,20 +112,20 @@ export class AddCommentDto {
   @Transform(({ value }) => (value as string)?.trim())
   content: string = '';
 
-  @ApiPropertyOptional({ description: 'True = ghi chu noi bo, user bao cao khong thay' })
+  @ApiPropertyOptional({ description: 'True = ghi chú nội bộ, người báo cáo không thấy' })
   @IsOptional()
   isInternal?: boolean;
 }
 
-/** Action kha dung de hien thi button tren UI — tra ve tu getAvailableActionsForUser */
+/** Action khả dụng để hiển thị nút trên UI — trả về từ getAvailableActionsForUser */
 export class AvailableActionDto {
   @ApiProperty({ enum: ['TRANSITION', 'TAKE', 'TRANSFER'] })
   type: 'TRANSITION' | 'TAKE' | 'TRANSFER' = 'TRANSITION';
 
-  @ApiPropertyOptional({ description: 'Trang thai dich khi type=TRANSITION hoac TAKE' })
+  @ApiPropertyOptional({ description: 'Trạng thái đích khi type=TRANSITION hoặc TAKE' })
   toStatus?: string;
 
-  @ApiProperty({ description: 'Nhan hien thi (lay tu workflow_config.label hoac dinh nghia san)' })
+  @ApiProperty({ description: 'Nhãn hiển thị (lấy từ workflow_config.label hoặc định nghĩa sẵn)' })
   label: string = '';
 }
 

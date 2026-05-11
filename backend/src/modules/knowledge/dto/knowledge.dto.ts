@@ -15,7 +15,7 @@ export class CreateArticleDto {
   @IsOptional() @IsString() @MaxLength(500)
   summary?: string;
 
-  @ApiProperty({ description: 'Noi dung bai viet (Markdown)' })
+  @ApiProperty({ description: 'Nội dung bài viết (Markdown)' })
   @IsString() @IsNotEmpty()
   content: string = '';
 

@@ -26,7 +26,7 @@ class CreateChangeDto {
 }
 exports.CreateChangeDto = CreateChangeDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Nang cap Core Banking len phien ban 5.2' }),
+    (0, swagger_1.ApiProperty)({ example: 'Nâng cấp Core Banking lên phiên bản 5.2' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MaxLength)(255),
@@ -34,43 +34,43 @@ __decorate([
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "title", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'Mo ta chi tiet thay doi...' }),
+    (0, swagger_1.ApiProperty)({ example: 'Mô tả chi tiết thay đổi...' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "description", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Loai change (doc tu CHANGE_TYPE lookup)', example: 'NORMAL' }),
+    (0, swagger_1.ApiProperty)({ description: 'Loại change (đọc từ CHANGE_TYPE lookup)', example: 'NORMAL' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "typeCode", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Muc do rui ro (doc tu RISK_LEVEL lookup)', example: 'MEDIUM' }),
+    (0, swagger_1.ApiProperty)({ description: 'Mức độ rủi ro (đọc từ RISK_LEVEL lookup)', example: 'MEDIUM' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "riskLevel", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ke hoach hoan nguyen neu that bai' }),
+    (0, swagger_1.ApiProperty)({ description: 'Kế hoạch hoàn nguyên nếu thất bại' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "rollbackPlan", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Ke hoach trien khai chi tiet' }),
+    (0, swagger_1.ApiProperty)({ description: 'Kế hoạch triển khai chi tiết' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "implementationPlan", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID don vi phu trach' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'UUID đơn vị phụ trách' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsUUID)(),
     __metadata("design:type", String)
 ], CreateChangeDto.prototype, "orgUnitId", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Thoi diem du kien trien khai', example: '2026-04-20T10:00:00Z' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Thời điểm dự kiến triển khai', example: '2026-04-20T10:00:00Z' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
@@ -85,13 +85,13 @@ class VoteChangeDto {
 }
 exports.VoteChangeDto = VoteChangeDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ enum: ['APPROVE', 'REJECT'], description: 'Ket qua vote' }),
+    (0, swagger_1.ApiProperty)({ enum: ['APPROVE', 'REJECT'], description: 'Kết quả vote' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], VoteChangeDto.prototype, "vote", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chu ly do' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chú lý do' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(1000),
@@ -104,7 +104,7 @@ class ScheduleChangeDto {
 }
 exports.ScheduleChangeDto = ScheduleChangeDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ description: 'Thoi diem trien khai', example: '2026-04-20T10:00:00Z' }),
+    (0, swagger_1.ApiProperty)({ description: 'Thời điểm triển khai', example: '2026-04-20T10:00:00Z' }),
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
 ], ScheduleChangeDto.prototype, "scheduledAt", void 0);
@@ -118,7 +118,7 @@ class CompleteChangeDto {
 }
 exports.CompleteChangeDto = CompleteChangeDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chu ket qua trien khai' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Ghi chú kết quả triển khai' }),
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(2000),
@@ -175,11 +175,11 @@ class ChangeAvailableActionDto {
 }
 exports.ChangeAvailableActionDto = ChangeAvailableActionDto;
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Trang thai dich cua transition' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Trạng thái đích của transition' }),
     __metadata("design:type", String)
 ], ChangeAvailableActionDto.prototype, "toStatus", void 0);
 __decorate([
-    (0, swagger_1.ApiPropertyOptional)({ description: 'Nhan hien thi action' }),
+    (0, swagger_1.ApiPropertyOptional)({ description: 'Nhãn hiển thị action' }),
     __metadata("design:type", String)
 ], ChangeAvailableActionDto.prototype, "label", void 0);
 //# sourceMappingURL=change.dto.js.map

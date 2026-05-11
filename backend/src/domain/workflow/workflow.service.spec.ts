@@ -147,18 +147,23 @@ describe('WorkflowService', () => {
     });
 
     it('phai throw ForbiddenException (WF_002) khi user thieu permission', async () => {
-      // Arrange
+      // Arrange — user chi co quyen read, khong co quyen update
       mockCache.get.mockResolvedValue(null);
       mockPrisma.workflowConfig.findMany.mockResolvedValue([
         buildTransition({ toStatus: 'IN_PROGRESS', requiredPermission: 'incident:update:all' }),
       ]);
-      mockPermissionService.hasPermission.mockResolvedValue(false);
+      mockPermissionService.getUserPermissions.mockResolvedValue(new Set(['incident:read:all']));
 
       // Act & Assert
       await expect(
         service.assertCanTransition('INCIDENT', 'NEW', 'IN_PROGRESS', 'user-1'),
       ).rejects.toThrow(ForbiddenException);
 
+      // Reset cache mock de test tiep
+      mockCache.get.mockResolvedValue(null);
+      mockPrisma.workflowConfig.findMany.mockResolvedValue([
+        buildTransition({ toStatus: 'IN_PROGRESS', requiredPermission: 'incident:update:all' }),
+      ]);
       await expect(
         service.assertCanTransition('INCIDENT', 'NEW', 'IN_PROGRESS', 'user-1'),
       ).rejects.toMatchObject({ response: { code: 'WF_002' } });
@@ -169,17 +174,17 @@ describe('WorkflowService', () => {
       const transition = buildTransition({ toStatus: 'IN_PROGRESS' });
       mockCache.get.mockResolvedValue(null);
       mockPrisma.workflowConfig.findMany.mockResolvedValue([transition]);
-      mockPermissionService.hasPermission.mockResolvedValue(true);
+      // User có đúng permission yêu cầu
+      mockPermissionService.getUserPermissions.mockResolvedValue(
+        new Set(['incident:update:all']),
+      );
 
       // Act
       const result = await service.assertCanTransition('INCIDENT', 'NEW', 'IN_PROGRESS', 'user-1');
 
       // Assert
       expect(result).toEqual(transition);
-      expect(mockPermissionService.hasPermission).toHaveBeenCalledWith(
-        'user-1',
-        'incident:update:all',
-      );
+      expect(mockPermissionService.getUserPermissions).toHaveBeenCalledWith('user-1');
     });
   });
 

@@ -29,7 +29,7 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
         if (!user) {
             throw new common_1.UnauthorizedException({
                 code: 'AUTH_001',
-                message: 'Token khong hop le',
+                message: 'Token không hợp lệ',
             });
         }
         return user;

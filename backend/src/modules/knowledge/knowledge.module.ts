@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { KnowledgeService } from './knowledge.service';
 import { KnowledgeController } from './knowledge.controller';
-import { SystemConfigModule } from '../../domain/config/system-config.module';
+import { PermissionModule } from '../../domain/permission/permission.module';
 
 @Module({
-  imports: [SystemConfigModule],
+  imports: [PermissionModule],
   controllers: [KnowledgeController],
   providers: [KnowledgeService],
   exports: [KnowledgeService],

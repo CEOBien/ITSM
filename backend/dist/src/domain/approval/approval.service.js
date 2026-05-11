@@ -30,7 +30,7 @@ let ApprovalService = ApprovalService_1 = class ApprovalService {
             where: { entityType, changeTypeCode, isActive: true },
         });
         if (!config) {
-            throw new common_1.NotFoundException(`Khong co approval config cho ${entityType}:${changeTypeCode}`);
+            throw new common_1.NotFoundException(`Không có cấu hình phê duyệt cho ${entityType}:${changeTypeCode}`);
         }
         await this.cache.set(cacheKey, config, this.CACHE_TTL);
         return config;
@@ -41,7 +41,7 @@ let ApprovalService = ApprovalService_1 = class ApprovalService {
             include: { approvals: true },
         });
         if (!change)
-            throw new common_1.NotFoundException(`Change ${changeId} khong ton tai`);
+            throw new common_1.NotFoundException(`Change ${changeId} không tồn tại`);
         const policy = await this.getPolicy('CHANGE', change.typeCode);
         if (policy.autoApprove)
             return 'APPROVED';

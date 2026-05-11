@@ -4,17 +4,17 @@ export declare class UserController {
     private readonly userService;
     constructor(userService: UserService);
     findAll(query: UserListQueryDto): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
-        orgUnit: {
-            id: string;
-            name: string;
-        } | null;
         id: string;
+        isActive: boolean;
         createdAt: Date;
         email: string;
         fullName: string;
         phone: string | null;
-        isActive: boolean;
         lastLoginAt: Date | null;
+        orgUnit: {
+            id: string;
+            name: string;
+        } | null;
         userRoles: ({
             role: {
                 id: string;
@@ -30,18 +30,18 @@ export declare class UserController {
         })[];
     }>>;
     create(dto: CreateUserDto): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
         orgUnit: {
             id: string;
             name: string;
             code: string;
         } | null;
-        id: string;
-        createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        isActive: boolean;
-        lastLoginAt: Date | null;
         userRoles: ({
             role: {
                 id: string;
@@ -57,18 +57,18 @@ export declare class UserController {
         })[];
     }>;
     findOne(id: string): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
         orgUnit: {
             id: string;
             name: string;
             code: string;
         } | null;
-        id: string;
-        createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        isActive: boolean;
-        lastLoginAt: Date | null;
         userRoles: ({
             role: {
                 id: string;
@@ -84,29 +84,29 @@ export declare class UserController {
         })[];
     }>;
     update(id: string, dto: UpdateUserDto): Promise<{
+        id: string;
+        isActive: boolean;
+        email: string;
+        fullName: string;
+        phone: string | null;
         orgUnit: {
             id: string;
             name: string;
         } | null;
+    }>;
+    assignRole(id: string, roleId: string): Promise<{
         id: string;
+        isActive: boolean;
+        createdAt: Date;
         email: string;
         fullName: string;
         phone: string | null;
-        isActive: boolean;
-    }>;
-    assignRole(id: string, roleId: string): Promise<{
+        lastLoginAt: Date | null;
         orgUnit: {
             id: string;
             name: string;
             code: string;
         } | null;
-        id: string;
-        createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        isActive: boolean;
-        lastLoginAt: Date | null;
         userRoles: ({
             role: {
                 id: string;
@@ -122,18 +122,18 @@ export declare class UserController {
         })[];
     }>;
     revokeRole(id: string, roleId: string): Promise<{
+        id: string;
+        isActive: boolean;
+        createdAt: Date;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
         orgUnit: {
             id: string;
             name: string;
             code: string;
         } | null;
-        id: string;
-        createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        isActive: boolean;
-        lastLoginAt: Date | null;
         userRoles: ({
             role: {
                 id: string;
