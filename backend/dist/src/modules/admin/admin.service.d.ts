@@ -14,14 +14,14 @@ export declare class AdminService {
     constructor(prisma: PrismaService, workflow: WorkflowService, sla: SlaDomainService, approval: ApprovalService, systemConfig: SystemConfigService, cache: CacheService);
     getWorkflowConfigs(entityType?: string): Promise<{
         id: string;
+        isActive: boolean;
+        label: string | null;
         entityType: string;
         fromStatus: string;
         toStatus: string;
         requiredPermission: string;
         conditionFn: string | null;
         notifyEventKey: string | null;
-        label: string | null;
-        isActive: boolean;
     }[]>;
     updateWorkflowConfig(id: string, data: Partial<{
         requiredPermission: string;
@@ -31,19 +31,19 @@ export declare class AdminService {
         isActive: boolean;
     }>): Promise<{
         id: string;
+        isActive: boolean;
+        label: string | null;
         entityType: string;
         fromStatus: string;
         toStatus: string;
         requiredPermission: string;
         conditionFn: string | null;
         notifyEventKey: string | null;
-        label: string | null;
-        isActive: boolean;
     }>;
     getSlaRules(): Promise<{
         id: string;
-        entityType: string;
         isActive: boolean;
+        entityType: string;
         priorityCode: string;
         responseMinutes: number;
         resolutionMinutes: number;
@@ -63,8 +63,8 @@ export declare class AdminService {
         isActive: boolean;
     }>): Promise<{
         id: string;
-        entityType: string;
         isActive: boolean;
+        entityType: string;
         priorityCode: string;
         responseMinutes: number;
         resolutionMinutes: number;
@@ -78,8 +78,8 @@ export declare class AdminService {
     }>;
     getApprovalConfigs(): Promise<{
         id: string;
-        entityType: string;
         isActive: boolean;
+        entityType: string;
         changeTypeCode: string;
         approverPermission: string;
         minApprovals: number;
@@ -97,8 +97,8 @@ export declare class AdminService {
         isActive: boolean;
     }>): Promise<{
         id: string;
-        entityType: string;
         isActive: boolean;
+        entityType: string;
         changeTypeCode: string;
         approverPermission: string;
         minApprovals: number;
@@ -108,10 +108,10 @@ export declare class AdminService {
         timeoutAction: string | null;
     }>;
     getSystemConfigs(): Promise<{
+        description: string | null;
         updatedAt: Date;
         key: string;
         value: string;
-        description: string | null;
         updatedBy: string | null;
     }[]>;
     updateSystemConfig(key: string, value: string, updatedBy: string): Promise<{
@@ -120,12 +120,12 @@ export declare class AdminService {
     }>;
     getLookupValues(groupCode?: string): Promise<{
         id: string;
-        label: string;
-        isActive: boolean;
-        groupCode: string;
         code: string;
-        orderIndex: number;
+        isActive: boolean;
         color: string | null;
+        groupCode: string;
+        label: string;
+        orderIndex: number;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
     }[]>;
     createLookupValue(data: {
@@ -136,12 +136,12 @@ export declare class AdminService {
         color?: string;
     }): Promise<{
         id: string;
-        label: string;
-        isActive: boolean;
-        groupCode: string;
         code: string;
-        orderIndex: number;
+        isActive: boolean;
         color: string | null;
+        groupCode: string;
+        label: string;
+        orderIndex: number;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
     }>;
     getRoles(): Promise<({
@@ -162,9 +162,9 @@ export declare class AdminService {
         };
     } & {
         id: string;
+        code: string;
         name: string;
         description: string | null;
-        code: string;
         isSystem: boolean;
     })[]>;
     getPermissions(): Promise<{
@@ -180,9 +180,9 @@ export declare class AdminService {
         description?: string;
     }): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
-        code: string;
         isSystem: boolean;
     }>;
     updateRole(id: string, data: {
@@ -190,16 +190,16 @@ export declare class AdminService {
         description?: string;
     }): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
-        code: string;
         isSystem: boolean;
     }>;
     deleteRole(id: string): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
-        code: string;
         isSystem: boolean;
     }>;
     setRolePermissions(roleId: string, permissionIds: string[]): Promise<({
@@ -217,14 +217,14 @@ export declare class AdminService {
         })[];
     } & {
         id: string;
+        code: string;
         name: string;
         description: string | null;
-        code: string;
         isSystem: boolean;
     }) | null>;
     getNotificationTemplates(): Promise<{
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         channel: string;
         subjectTemplate: string | null;
         bodyTemplate: string;
@@ -234,8 +234,8 @@ export declare class AdminService {
         bodyTemplate: string;
         isActive: boolean;
     }>): Promise<{
-        isActive: boolean;
         code: string;
+        isActive: boolean;
         channel: string;
         subjectTemplate: string | null;
         bodyTemplate: string;

@@ -108,6 +108,10 @@ let IncidentController = IncidentController_1 = class IncidentController {
             throw new common_1.BadRequestException('Vui lòng chọn file để tải lên');
         return this.incidentService.uploadAttachment(id, file, user.id);
     }
+    async deleteAttachment(id, attachmentId, user) {
+        await this.incidentService.deleteAttachment(id, attachmentId, user.id);
+        return { deleted: true };
+    }
     async downloadAttachment(id, attachmentId, user) {
         const { absolutePath, fileName, mimeType } = await this.incidentService.getAttachmentFile(id, attachmentId, user.id);
         const stream = (0, fs_2.createReadStream)(absolutePath);
@@ -264,6 +268,17 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", Promise)
 ], IncidentController.prototype, "uploadAttachment", null);
+__decorate([
+    (0, common_1.Delete)(':id/attachments/:attachmentId'),
+    (0, require_permission_decorator_1.RequirePermission)('incident', 'comment'),
+    (0, swagger_1.ApiOperation)({ summary: 'Xóa file đính kèm của sự cố' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('attachmentId')),
+    __param(2, (0, current_user_decorator_1.CurrentUser)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", Promise)
+], IncidentController.prototype, "deleteAttachment", null);
 __decorate([
     (0, common_1.Get)(':id/attachments/:attachmentId'),
     (0, require_permission_decorator_1.RequirePermission)('incident', 'read'),

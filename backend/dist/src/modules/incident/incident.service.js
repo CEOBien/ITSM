@@ -538,6 +538,65 @@ let IncidentService = IncidentService_1 = class IncidentService {
             mimeType: attachment.mimeType,
         };
     }
+    async deleteAttachment(incidentId, attachmentId, userId) {
+        const incident = await this.findOne(incidentId, userId);
+        await this.assertCanCommentOnIncident({ createdBy: incident.createdBy, assignedGroupId: incident.assignedGroupId }, userId);
+        if (['RESOLVED', 'CLOSED'].includes(incident.status)) {
+            throw new common_1.BadRequestException({
+                code: 'INC_004',
+                message: 'Không thể xóa đính kèm khi sự cố đã kết thúc hoặc đã đóng',
+            });
+        }
+        const attachment = await this.prisma.incidentAttachment.findFirst({
+            where: { id: attachmentId, incidentId },
+        });
+        if (!attachment) {
+            throw new common_1.NotFoundException('File đính kèm không tồn tại');
+        }
+        const absolutePath = path.resolve(attachment.filePath);
+        const allowedDir = path.resolve(process.cwd(), 'uploads', 'incidents', incidentId);
+        const relative = path.relative(allowedDir, absolutePath);
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+            this.logger.warn(`Từ chối xóa file: path không nằm trong thư mục incident (${incidentId})`);
+            throw new common_1.ForbiddenException('Đường dẫn file không hợp lệ');
+        }
+        await this.prisma.$transaction(async (tx) => {
+            await tx.incidentAttachment.delete({
+                where: { id: attachmentId },
+            });
+            await tx.auditLog.create({
+                data: {
+                    entityType: 'INCIDENT',
+                    entityId: incidentId,
+                    action: 'UPDATED',
+                    oldValue: { attachmentId: attachment.id, fileName: attachment.fileName },
+                    note: `Xóa đính kèm: ${attachment.fileName}`,
+                    actorId: userId,
+                },
+            });
+        });
+        try {
+            await (0, promises_1.unlink)(absolutePath);
+        }
+        catch (err) {
+            const code = err && typeof err === 'object' && 'code' in err ? err.code : undefined;
+            if (code !== 'ENOENT') {
+                this.logger.warn(`Không thể xóa file trên disk: ${absolutePath}`, err);
+            }
+        }
+    }
+    dedupeAvailableActions(actions) {
+        const seen = new Set();
+        const out = [];
+        for (const a of actions) {
+            const key = a.type === 'TRANSFER' ? 'TRANSFER' : a.type === 'TAKE' ? 'TAKE' : `TR:${a.toStatus ?? '_'}`;
+            if (seen.has(key))
+                continue;
+            seen.add(key);
+            out.push(a);
+        }
+        return out;
+    }
     async getAvailableActionsForUser(incidentId, userId) {
         const scopeWhere = await this.buildReadScopeWhere(userId);
         const incident = await this.prisma.incident.findFirst({
@@ -563,7 +622,7 @@ let IncidentService = IncidentService_1 = class IncidentService {
         if (!isClosed && userCanAssign) {
             actions.push({ type: 'TRANSFER', label: 'Chuyển nhóm' });
         }
-        return actions;
+        return this.dedupeAvailableActions(actions);
     }
     async generateTicketNo() {
         const prefix = await this.systemConfig.get('TICKET_PREFIX_INCIDENT') ?? 'INC';

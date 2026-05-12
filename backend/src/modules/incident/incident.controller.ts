@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -203,6 +204,18 @@ export class IncidentController {
   ) {
     if (!file) throw new BadRequestException('Vui lòng chọn file để tải lên');
     return this.incidentService.uploadAttachment(id, file, user.id);
+  }
+
+  @Delete(':id/attachments/:attachmentId')
+  @RequirePermission('incident', 'comment')
+  @ApiOperation({ summary: 'Xóa file đính kèm của sự cố' })
+  async deleteAttachment(
+    @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    await this.incidentService.deleteAttachment(id, attachmentId, user.id);
+    return { deleted: true };
   }
 
   @Get(':id/attachments/:attachmentId')

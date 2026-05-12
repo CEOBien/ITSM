@@ -16,11 +16,11 @@ export declare class ChangeController {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -40,11 +40,11 @@ export declare class ChangeController {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -68,11 +68,11 @@ export declare class ChangeController {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -92,10 +92,10 @@ export declare class ChangeController {
             };
         } & {
             id: string;
-            content: string;
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            content: string;
             changeId: string;
         })[];
         orgUnit: {
@@ -115,8 +115,8 @@ export declare class ChangeController {
         } & {
             id: string;
             createdAt: Date;
-            userId: string;
             comment: string | null;
+            userId: string;
             changeId: string;
             vote: string | null;
             votedAt: Date | null;
@@ -124,11 +124,11 @@ export declare class ChangeController {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -144,11 +144,11 @@ export declare class ChangeController {
     update(id: string, dto: UpdateChangeDto, user: AuthUser): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -163,11 +163,11 @@ export declare class ChangeController {
     submit(id: string, user: AuthUser): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -187,10 +187,10 @@ export declare class ChangeController {
             };
         } & {
             id: string;
-            content: string;
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            content: string;
             changeId: string;
         })[];
         orgUnit: {
@@ -210,8 +210,8 @@ export declare class ChangeController {
         } & {
             id: string;
             createdAt: Date;
-            userId: string;
             comment: string | null;
+            userId: string;
             changeId: string;
             vote: string | null;
             votedAt: Date | null;
@@ -219,11 +219,11 @@ export declare class ChangeController {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -238,11 +238,11 @@ export declare class ChangeController {
     schedule(id: string, dto: ScheduleChangeDto, user: AuthUser): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -257,11 +257,11 @@ export declare class ChangeController {
     implement(id: string, user: AuthUser): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -276,11 +276,11 @@ export declare class ChangeController {
     complete(id: string, dto: CompleteChangeDto, user: AuthUser): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -299,10 +299,10 @@ export declare class ChangeController {
         };
     } & {
         id: string;
-        content: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
+        content: string;
         changeId: string;
     }>;
     getAuditLog(id: string, user: AuthUser): Promise<({
@@ -313,9 +313,9 @@ export declare class ChangeController {
     } & {
         id: string;
         createdAt: Date;
-        note: string | null;
-        entityType: string;
         action: string;
+        entityType: string;
+        note: string | null;
         entityId: string;
         oldValue: import("@prisma/client/runtime/client").JsonValue | null;
         newValue: import("@prisma/client/runtime/client").JsonValue | null;

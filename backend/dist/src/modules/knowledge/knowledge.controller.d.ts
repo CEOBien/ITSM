@@ -8,11 +8,11 @@ export declare class KnowledgeController {
         children: {
             id: string;
             name: string;
-            description: string | null;
-            icon: string | null;
             parentId: string | null;
-            orderIndex: number;
+            description: string | null;
             isActive: boolean;
+            orderIndex: number;
+            icon: string | null;
         }[];
         _count: {
             articles: number;
@@ -20,45 +20,42 @@ export declare class KnowledgeController {
     } & {
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     })[]>;
     createCategory(dto: CreateCategoryDto): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     updateCategory(id: string, dto: Partial<CreateCategoryDto>): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     deleteCategory(id: string): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     findAll(filters: ArticleFilterDto, user: AuthUser): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
-        author: {
-            id: string;
-            fullName: string;
-        };
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -69,15 +66,20 @@ export declare class KnowledgeController {
         helpfulCount: number;
         notHelpfulCount: number;
         publishedAt: Date | null;
-        updatedAt: Date;
         category: {
             id: string;
             name: string;
             icon: string | null;
         } | null;
+        author: {
+            id: string;
+            fullName: string;
+        };
     }>>;
     create(dto: CreateArticleDto, user: AuthUser): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -93,8 +95,6 @@ export declare class KnowledgeController {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     suggest(q: string): Promise<{
         id: string;
@@ -106,21 +106,23 @@ export declare class KnowledgeController {
         myFeedback: {
             helpful: boolean;
         } | null;
-        author: {
-            id: string;
-            email: string;
-            fullName: string;
-        };
         category: {
             id: string;
             name: string;
             icon: string | null;
         } | null;
+        author: {
+            id: string;
+            email: string;
+            fullName: string;
+        };
         reviewer: {
             id: string;
             fullName: string;
         } | null;
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -136,11 +138,11 @@ export declare class KnowledgeController {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     update(id: string, dto: UpdateArticleDto, user: AuthUser): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -156,11 +158,11 @@ export declare class KnowledgeController {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     transition(id: string, dto: TransitionArticleDto, user: AuthUser): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -176,8 +178,6 @@ export declare class KnowledgeController {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     getVersions(id: string): Promise<({
         author: {
@@ -186,13 +186,13 @@ export declare class KnowledgeController {
         };
     } & {
         id: string;
+        createdAt: Date;
         title: string;
         content: string;
         authorId: string;
-        createdAt: Date;
-        articleId: string;
         version: number;
         note: string | null;
+        articleId: string;
     })[]>;
     feedback(id: string, dto: FeedbackDto, user: AuthUser): Promise<{
         success: boolean;

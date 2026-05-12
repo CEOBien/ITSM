@@ -32,19 +32,14 @@ export declare class IncidentService {
         };
     } & {
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -53,6 +48,11 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     findAll(filters: IncidentFilterDto, userId: string): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         assignedGroup: {
@@ -70,19 +70,14 @@ export declare class IncidentService {
         };
     } & {
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -91,6 +86,11 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>>;
     findOne(id: string, userId?: string): Promise<{
         comments: ({
@@ -100,11 +100,11 @@ export declare class IncidentService {
             };
         } & {
             id: string;
-            content: string;
             createdAt: Date;
             updatedAt: Date;
             userId: string;
             incidentId: string;
+            content: string;
             isInternal: boolean;
         })[];
         assignedGroup: {
@@ -112,8 +112,8 @@ export declare class IncidentService {
             name: string;
             code: string;
             members: {
-                userId: string;
                 role: string;
+                userId: string;
             }[];
         } | null;
         assignedUser: {
@@ -122,16 +122,16 @@ export declare class IncidentService {
             fullName: string;
         } | null;
         creator: {
-            id: string;
-            email: string;
-            fullName: string;
-            phone: string | null;
             orgUnit: {
                 id: string;
                 name: string;
                 code: string;
                 level: number;
             } | null;
+            id: string;
+            email: string;
+            fullName: string;
+            phone: string | null;
         };
         attachments: {
             id: string;
@@ -145,19 +145,14 @@ export declare class IncidentService {
         }[];
     } & {
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -166,22 +161,22 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     update(id: string, dto: UpdateIncidentDto, actorId: string): Promise<{
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -190,6 +185,11 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     assign(id: string, dto: AssignIncidentDto, actorId: string): Promise<{
         assignedGroup: {
@@ -198,19 +198,14 @@ export declare class IncidentService {
         } | null;
     } & {
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -219,22 +214,22 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     take(id: string, dto: TakeIncidentDto, actorId: string): Promise<{
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -243,22 +238,22 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     transferGroup(id: string, dto: TransferGroupDto, actorId: string): Promise<{
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -267,22 +262,22 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     transition(id: string, dto: TransitionIncidentDto, actorId: string): Promise<{
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -291,22 +286,22 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     resolve(id: string, dto: ResolveIncidentDto, actorId: string): Promise<{
         id: string;
-        description: string;
-        title: string;
-        status: string;
-        createdAt: Date;
-        updatedAt: Date;
-        priorityCode: string;
         ticketNo: string;
+        title: string;
+        description: string;
+        status: string;
+        priorityCode: string;
         impactCode: string;
         urgencyCode: string;
         categoryCode: string;
-        assignedGroupId: string | null;
-        assignedUserId: string | null;
-        createdBy: string;
         slaResponseDue: Date | null;
         slaResolutionDue: Date | null;
         slaBreachedAt: Date | null;
@@ -315,6 +310,11 @@ export declare class IncidentService {
         resolvedAt: Date | null;
         closedAt: Date | null;
         resolutionNote: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        assignedGroupId: string | null;
+        assignedUserId: string | null;
+        createdBy: string;
     }>;
     addComment(incidentId: string, dto: AddCommentDto, userId: string): Promise<{
         user: {
@@ -323,11 +323,11 @@ export declare class IncidentService {
         };
     } & {
         id: string;
-        content: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
         incidentId: string;
+        content: string;
         isInternal: boolean;
     }>;
     getAuditLog(incidentId: string, userId: string): Promise<({
@@ -338,13 +338,13 @@ export declare class IncidentService {
     } & {
         id: string;
         createdAt: Date;
-        note: string | null;
         entityType: string;
-        action: string;
         entityId: string;
+        action: string;
         oldValue: Prisma.JsonValue | null;
         newValue: Prisma.JsonValue | null;
         actorId: string | null;
+        note: string | null;
     })[]>;
     uploadAttachment(incidentId: string, file: Express.Multer.File, userId: string): Promise<{
         id: string;
@@ -361,6 +361,8 @@ export declare class IncidentService {
         fileName: string;
         mimeType: string;
     }>;
+    deleteAttachment(incidentId: string, attachmentId: string, userId: string): Promise<void>;
+    private dedupeAvailableActions;
     getAvailableActionsForUser(incidentId: string, userId: string): Promise<AvailableActionDto[]>;
     private generateTicketNo;
 }

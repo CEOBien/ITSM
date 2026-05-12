@@ -12,11 +12,11 @@ export declare class KnowledgeService {
         children: {
             id: string;
             name: string;
-            description: string | null;
-            icon: string | null;
             parentId: string | null;
-            orderIndex: number;
+            description: string | null;
             isActive: boolean;
+            orderIndex: number;
+            icon: string | null;
         }[];
         _count: {
             articles: number;
@@ -24,41 +24,42 @@ export declare class KnowledgeService {
     } & {
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     })[]>;
     createCategory(dto: CreateCategoryDto): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     updateCategory(id: string, data: Partial<CreateCategoryDto>): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     deleteCategory(id: string): Promise<{
         id: string;
         name: string;
-        description: string | null;
-        icon: string | null;
         parentId: string | null;
-        orderIndex: number;
+        description: string | null;
         isActive: boolean;
+        orderIndex: number;
+        icon: string | null;
     }>;
     findAll(filters: ArticleFilterDto, viewerRole?: 'admin' | 'author' | 'reader'): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -69,7 +70,6 @@ export declare class KnowledgeService {
         helpfulCount: number;
         notHelpfulCount: number;
         publishedAt: Date | null;
-        updatedAt: Date;
         category: {
             id: string;
             name: string;
@@ -99,6 +99,8 @@ export declare class KnowledgeService {
             fullName: string;
         } | null;
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -114,11 +116,11 @@ export declare class KnowledgeService {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     create(dto: CreateArticleDto, authorId: string): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -134,11 +136,11 @@ export declare class KnowledgeService {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     update(id: string, dto: UpdateArticleDto, actorId: string): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -154,11 +156,11 @@ export declare class KnowledgeService {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     transition(id: string, dto: TransitionArticleDto, actorId: string): Promise<{
         id: string;
+        createdAt: Date;
+        updatedAt: Date;
         articleNo: string;
         title: string;
         summary: string | null;
@@ -174,8 +176,6 @@ export declare class KnowledgeService {
         reviewedBy: string | null;
         publishedAt: Date | null;
         archivedAt: Date | null;
-        createdAt: Date;
-        updatedAt: Date;
     }>;
     getVersions(articleId: string): Promise<({
         author: {
@@ -184,13 +184,13 @@ export declare class KnowledgeService {
         };
     } & {
         id: string;
+        createdAt: Date;
         title: string;
         content: string;
         authorId: string;
-        createdAt: Date;
-        articleId: string;
         version: number;
         note: string | null;
+        articleId: string;
     })[]>;
     submitFeedback(articleId: string, userId: string, dto: FeedbackDto): Promise<{
         success: boolean;

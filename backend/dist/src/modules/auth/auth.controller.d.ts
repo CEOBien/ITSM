@@ -15,14 +15,14 @@ export declare class AuthController {
         phone: string | null;
         orgUnit: {
             id: string;
-            name: string;
             code: string;
+            name: string;
             level: number;
         } | null;
         roles: {
             id: string;
-            name: string;
             code: string;
+            name: string;
         }[];
         permissions: string[];
     }>;

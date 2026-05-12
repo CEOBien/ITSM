@@ -27,7 +27,7 @@ import type {
   IncidentFilterDto,
 } from './dto/incident.dto';
 import type { Prisma } from '@prisma/client';
-import { access } from 'fs/promises';
+import { access, unlink } from 'fs/promises';
 import { constants as fsConstants } from 'fs';
 import * as path from 'path';
 
@@ -706,6 +706,81 @@ export class IncidentService {
   }
 
   /**
+   * Xóa file đính kèm — kiểm tra quyền bình luận, path an toàn như getAttachmentFile,
+   * xóa bản ghi + audit trong transaction, sau đó xóa file trên disk.
+   */
+  async deleteAttachment(incidentId: string, attachmentId: string, userId: string): Promise<void> {
+    const incident = await this.findOne(incidentId, userId);
+    await this.assertCanCommentOnIncident(
+      { createdBy: incident.createdBy, assignedGroupId: incident.assignedGroupId },
+      userId,
+    );
+    if (['RESOLVED', 'CLOSED'].includes(incident.status)) {
+      throw new BadRequestException({
+        code: 'INC_004',
+        message: 'Không thể xóa đính kèm khi sự cố đã kết thúc hoặc đã đóng',
+      });
+    }
+
+    const attachment = await this.prisma.incidentAttachment.findFirst({
+      where: { id: attachmentId, incidentId },
+    });
+    if (!attachment) {
+      throw new NotFoundException('File đính kèm không tồn tại');
+    }
+
+    const absolutePath = path.resolve(attachment.filePath);
+    const allowedDir = path.resolve(process.cwd(), 'uploads', 'incidents', incidentId);
+    const relative = path.relative(allowedDir, absolutePath);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      this.logger.warn(`Từ chối xóa file: path không nằm trong thư mục incident (${incidentId})`);
+      throw new ForbiddenException('Đường dẫn file không hợp lệ');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.incidentAttachment.delete({
+        where: { id: attachmentId },
+      });
+      await tx.auditLog.create({
+        data: {
+          entityType: 'INCIDENT',
+          entityId: incidentId,
+          action: 'UPDATED',
+          oldValue: { attachmentId: attachment.id, fileName: attachment.fileName },
+          note: `Xóa đính kèm: ${attachment.fileName}`,
+          actorId: userId,
+        },
+      });
+    });
+
+    try {
+      await unlink(absolutePath);
+    } catch (err: unknown) {
+      const code = err && typeof err === 'object' && 'code' in err ? (err as NodeJS.ErrnoException).code : undefined;
+      if (code !== 'ENOENT') {
+        this.logger.warn(`Không thể xóa file trên disk: ${absolutePath}`, err);
+      }
+    }
+  }
+
+  /**
+   * Gộp action trùng ý nghĩa (nhiều dòng workflow cùng toStatus trong DB)
+   * để UI chỉ hiển thị một nút mỗi hành động / mỗi trạng thái đích.
+   */
+  private dedupeAvailableActions(actions: AvailableActionDto[]): AvailableActionDto[] {
+    const seen = new Set<string>();
+    const out: AvailableActionDto[] = [];
+    for (const a of actions) {
+      const key =
+        a.type === 'TRANSFER' ? 'TRANSFER' : a.type === 'TAKE' ? 'TAKE' : `TR:${a.toStatus ?? '_'}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(a);
+    }
+    return out;
+  }
+
+  /**
    * Trả về danh sách action khả dụng cho user tại trạng thái hiện tại của incident.
    * Dùng để render button trên UI theo đúng phase — không hardcode trên frontend.
    *
@@ -745,7 +820,7 @@ export class IncidentService {
       actions.push({ type: 'TRANSFER', label: 'Chuyển nhóm' });
     }
 
-    return actions;
+    return this.dedupeAvailableActions(actions);
   }
 
   /**

@@ -12,14 +12,14 @@ export declare class NotificationService {
     constructor(prisma: PrismaService, mail: MailService, wsGateway: EventsGateway, config: ConfigService);
     getUserNotifications(userId: string, pagination: PaginationDto): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
-        title: string;
         createdAt: Date;
-        userId: string;
         entityType: string | null;
         channel: string;
-        eventCode: string;
-        body: string;
+        userId: string;
+        title: string;
         entityId: string | null;
+        body: string;
+        eventCode: string;
         isRead: boolean;
         readAt: Date | null;
     }>>;
@@ -36,14 +36,14 @@ export declare class NotificationService {
         entityId?: string;
     }): Promise<{
         id: string;
-        title: string;
         createdAt: Date;
-        userId: string;
         entityType: string | null;
         channel: string;
-        eventCode: string;
-        body: string;
+        userId: string;
+        title: string;
         entityId: string | null;
+        body: string;
+        eventCode: string;
         isRead: boolean;
         readAt: Date | null;
     }>;

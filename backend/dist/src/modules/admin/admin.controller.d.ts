@@ -6,29 +6,28 @@ export declare class AdminController {
     getWorkflowConfigs(entityType?: string): Promise<{
         id: string;
         isActive: boolean;
+        label: string | null;
         entityType: string;
         fromStatus: string;
         toStatus: string;
         requiredPermission: string;
         conditionFn: string | null;
         notifyEventKey: string | null;
-        label: string | null;
     }[]>;
     updateWorkflowConfig(id: string, data: Record<string, unknown>): Promise<{
         id: string;
         isActive: boolean;
+        label: string | null;
         entityType: string;
         fromStatus: string;
         toStatus: string;
         requiredPermission: string;
         conditionFn: string | null;
         notifyEventKey: string | null;
-        label: string | null;
     }>;
     getSlaRules(): Promise<{
         id: string;
         isActive: boolean;
-        updatedAt: Date;
         entityType: string;
         priorityCode: string;
         responseMinutes: number;
@@ -39,11 +38,11 @@ export declare class AdminController {
         workStartHour: number;
         workEndHour: number;
         workDays: string;
+        updatedAt: Date;
     }[]>;
     updateSlaRule(id: string, data: Record<string, unknown>): Promise<{
         id: string;
         isActive: boolean;
-        updatedAt: Date;
         entityType: string;
         priorityCode: string;
         responseMinutes: number;
@@ -54,6 +53,7 @@ export declare class AdminController {
         workStartHour: number;
         workEndHour: number;
         workDays: string;
+        updatedAt: Date;
     }>;
     getApprovalConfigs(): Promise<{
         id: string;
@@ -94,26 +94,23 @@ export declare class AdminController {
         id: string;
         code: string;
         isActive: boolean;
-        label: string;
-        groupCode: string;
-        orderIndex: number;
         color: string | null;
+        groupCode: string;
+        label: string;
+        orderIndex: number;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
     }[]>;
     createLookupValue(data: Parameters<AdminService['createLookupValue']>[0]): Promise<{
         id: string;
         code: string;
         isActive: boolean;
-        label: string;
-        groupCode: string;
-        orderIndex: number;
         color: string | null;
+        groupCode: string;
+        label: string;
+        orderIndex: number;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
     }>;
     getRoles(): Promise<({
-        _count: {
-            userRoles: number;
-        };
         rolePermissions: ({
             permission: {
                 id: string;
@@ -126,10 +123,13 @@ export declare class AdminController {
             roleId: string;
             permissionId: string;
         })[];
+        _count: {
+            userRoles: number;
+        };
     } & {
         id: string;
-        name: string;
         code: string;
+        name: string;
         description: string | null;
         isSystem: boolean;
     })[]>;
@@ -146,8 +146,8 @@ export declare class AdminController {
         description?: string;
     }): Promise<{
         id: string;
-        name: string;
         code: string;
+        name: string;
         description: string | null;
         isSystem: boolean;
     }>;
@@ -156,15 +156,15 @@ export declare class AdminController {
         description?: string;
     }): Promise<{
         id: string;
-        name: string;
         code: string;
+        name: string;
         description: string | null;
         isSystem: boolean;
     }>;
     deleteRole(id: string): Promise<{
         id: string;
-        name: string;
         code: string;
+        name: string;
         description: string | null;
         isSystem: boolean;
     }>;
@@ -185,8 +185,8 @@ export declare class AdminController {
         })[];
     } & {
         id: string;
-        name: string;
         code: string;
+        name: string;
         description: string | null;
         isSystem: boolean;
     }) | null>;

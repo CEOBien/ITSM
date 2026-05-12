@@ -18,6 +18,8 @@ import { PriorityService } from '../../domain/priority/priority.service';
 import { SystemConfigService } from '../../domain/config/system-config.service';
 import { AssignmentGroupService } from '../assignment-group/assignment-group.service';
 import { PermissionService } from '../../domain/permission/permission.service';
+import * as path from 'path';
+import * as fsPromises from 'fs/promises';
 
 // ─── Mock factories ────────────────────────────────────────────────────────────
 
@@ -33,6 +35,10 @@ const mockPrisma = {
   incidentComment: {
     create:  jest.fn(),
     findMany: jest.fn(),
+  },
+  incidentAttachment: {
+    findFirst: jest.fn(),
+    delete: jest.fn(),
   },
   assignmentGroupMember: {
     findMany:   jest.fn(),
@@ -630,6 +636,22 @@ describe('IncidentService', () => {
       expect(actions.some((a) => a.label === 'Tiếp nhận' || a.toStatus === 'IN_PROGRESS')).toBe(true);
     });
 
+    it('phai gop cac transition trung toStatus thanh mot nut (khong lap)', async () => {
+      const incident = buildIncident({ status: 'PENDING', assignedUserId: 'user-agent' });
+      mockPrisma.incident.findFirst.mockResolvedValue(incident);
+      mockPermissionService.getUserPermissions.mockResolvedValue(new Set(['incident:read:all']));
+      mockWorkflow.getAvailableActions.mockResolvedValue([
+        { toStatus: 'IN_PROGRESS', label: 'Tiep tuc 1', requiredPermission: 'incident:assign:all' },
+        { toStatus: 'IN_PROGRESS', label: 'Tiep tuc 2', requiredPermission: 'incident:assign:all' },
+      ]);
+      mockPrisma.assignmentGroupMember.findMany.mockResolvedValue([]);
+
+      const actions = await service.getAvailableActionsForUser('inc-1', 'user-1');
+
+      const toInProgress = actions.filter((a) => a.type === 'TRANSITION' && a.toStatus === 'IN_PROGRESS');
+      expect(toInProgress).toHaveLength(1);
+    });
+
     it('phai tra ve mang rong khi incident da CLOSED', async () => {
       // Arrange
       const incident = buildIncident({ status: 'CLOSED' });
@@ -643,6 +665,69 @@ describe('IncidentService', () => {
 
       // Assert
       expect(actions).toHaveLength(0);
+    });
+  });
+
+  // ══════════════════════════════════════════════════════════════════
+  // deleteAttachment
+  // ══════════════════════════════════════════════════════════════════
+
+  describe('deleteAttachment', () => {
+    const safePath = path.join(process.cwd(), 'uploads', 'incidents', 'inc-1', 'f.pdf');
+    let unlinkSpy: jest.SpiedFunction<typeof fsPromises.unlink>;
+
+    beforeEach(() => {
+      unlinkSpy = jest.spyOn(fsPromises, 'unlink').mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+      unlinkSpy.mockRestore();
+    });
+
+    it('phai throw BadRequestException khi incident da RESOLVED', async () => {
+      mockPrisma.incident.findFirst.mockResolvedValue({
+        ...buildIncident({ status: 'RESOLVED' }),
+        comments: [],
+        attachments: [],
+      });
+      mockPermissionService.getUserPermissions.mockResolvedValue(new Set(['incident:read:all']));
+      mockPermissionService.can.mockResolvedValue(true);
+
+      await expect(service.deleteAttachment('inc-1', 'att-1', 'user-l1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(mockPrisma.incidentAttachment.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('phai xoa ban ghi, audit va goi unlink khi hop le', async () => {
+      mockPrisma.incident.findFirst.mockResolvedValue({
+        ...buildIncident(),
+        comments: [],
+        attachments: [],
+      });
+      mockPermissionService.getUserPermissions.mockResolvedValue(new Set(['incident:read:all']));
+      mockPermissionService.can.mockResolvedValue(true);
+      mockPrisma.incidentAttachment.findFirst.mockResolvedValue({
+        id: 'att-1',
+        incidentId: 'inc-1',
+        fileName: 'f.pdf',
+        filePath: safePath,
+        fileSize: 1,
+        mimeType: 'application/pdf',
+        uploadedBy: 'user-l1',
+        createdAt: new Date(),
+      });
+      mockPrisma.$transaction.mockImplementation((cb: (tx: typeof mockPrisma) => Promise<unknown>) =>
+        cb(mockPrisma),
+      );
+      mockPrisma.incidentAttachment.delete.mockResolvedValue({});
+      mockPrisma.auditLog.create.mockResolvedValue({});
+
+      await service.deleteAttachment('inc-1', 'att-1', 'user-l1');
+
+      expect(mockPrisma.incidentAttachment.delete).toHaveBeenCalledWith({ where: { id: 'att-1' } });
+      expect(mockPrisma.auditLog.create).toHaveBeenCalled();
+      expect(unlinkSpy).toHaveBeenCalledWith(path.resolve(safePath));
     });
   });
 });

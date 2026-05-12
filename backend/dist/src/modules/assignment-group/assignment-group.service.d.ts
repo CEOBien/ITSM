@@ -16,19 +16,19 @@ export declare class AssignmentGroupService {
             };
         } & {
             createdAt: Date;
-            userId: string;
             role: string;
+            userId: string;
             groupId: string;
         })[];
     } & {
         id: string;
+        code: string;
         name: string;
         description: string | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         email: string | null;
-        code: string;
     })[]>;
     findOne(id: string): Promise<{
         _count: {
@@ -37,57 +37,57 @@ export declare class AssignmentGroupService {
         members: ({
             user: {
                 id: string;
-                email: string;
-                fullName: string;
                 orgUnit: {
                     name: string;
                 } | null;
+                email: string;
+                fullName: string;
             };
         } & {
             createdAt: Date;
-            userId: string;
             role: string;
+            userId: string;
             groupId: string;
         })[];
     } & {
         id: string;
+        code: string;
         name: string;
         description: string | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         email: string | null;
-        code: string;
     }>;
     create(dto: CreateAssignmentGroupDto): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         email: string | null;
-        code: string;
     }>;
     update(id: string, dto: UpdateAssignmentGroupDto): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         email: string | null;
-        code: string;
     }>;
     deactivate(id: string): Promise<{
         id: string;
+        code: string;
         name: string;
         description: string | null;
         isActive: boolean;
         createdAt: Date;
         updatedAt: Date;
         email: string | null;
-        code: string;
     }>;
     addMember(groupId: string, dto: AddMemberDto): Promise<{
         user: {
@@ -97,8 +97,8 @@ export declare class AssignmentGroupService {
         };
     } & {
         createdAt: Date;
-        userId: string;
         role: string;
+        userId: string;
         groupId: string;
     }>;
     removeMember(groupId: string, userId: string): Promise<void>;
@@ -110,8 +110,8 @@ export declare class AssignmentGroupService {
         };
     } & {
         createdAt: Date;
-        userId: string;
         role: string;
+        userId: string;
         groupId: string;
     }>;
     assertUserInGroup(groupId: string, userId: string): Promise<void>;
@@ -124,8 +124,8 @@ export declare class AssignmentGroupService {
         };
     } & {
         createdAt: Date;
-        userId: string;
         role: string;
+        userId: string;
         groupId: string;
     })[]>;
 }

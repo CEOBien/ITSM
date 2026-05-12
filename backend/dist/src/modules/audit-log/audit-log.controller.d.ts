@@ -8,9 +8,9 @@ export declare class AuditLogController {
     findAll(filter: AuditLogFilterDto): Promise<import("../../common/dto/pagination.dto").PaginatedResult<{
         id: string;
         createdAt: Date;
-        note: string | null;
-        entityType: string;
         action: string;
+        entityType: string;
+        note: string | null;
         entityId: string;
         oldValue: import("@prisma/client/runtime/client").JsonValue | null;
         newValue: import("@prisma/client/runtime/client").JsonValue | null;

@@ -25,19 +25,11 @@ export declare class UserService {
         id: string;
         isActive: boolean;
         createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        lastLoginAt: Date | null;
-        orgUnit: {
-            id: string;
-            name: string;
-        } | null;
         userRoles: ({
             role: {
                 id: string;
-                name: string;
                 code: string;
+                name: string;
             };
         } & {
             createdAt: Date;
@@ -46,25 +38,24 @@ export declare class UserService {
             roleId: string;
             expiresAt: Date | null;
         })[];
+        orgUnit: {
+            id: string;
+            name: string;
+        } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
     }>>;
     findOne(id: string): Promise<{
         id: string;
         isActive: boolean;
         createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        lastLoginAt: Date | null;
-        orgUnit: {
-            id: string;
-            name: string;
-            code: string;
-        } | null;
         userRoles: ({
             role: {
                 id: string;
-                name: string;
                 code: string;
+                name: string;
             };
         } & {
             createdAt: Date;
@@ -73,25 +64,25 @@ export declare class UserService {
             roleId: string;
             expiresAt: Date | null;
         })[];
+        orgUnit: {
+            id: string;
+            code: string;
+            name: string;
+        } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
     }>;
     create(dto: CreateUserDto): Promise<{
         id: string;
         isActive: boolean;
         createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        lastLoginAt: Date | null;
-        orgUnit: {
-            id: string;
-            name: string;
-            code: string;
-        } | null;
         userRoles: ({
             role: {
                 id: string;
-                name: string;
                 code: string;
+                name: string;
             };
         } & {
             createdAt: Date;
@@ -100,36 +91,36 @@ export declare class UserService {
             roleId: string;
             expiresAt: Date | null;
         })[];
+        orgUnit: {
+            id: string;
+            code: string;
+            name: string;
+        } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
     }>;
     update(id: string, dto: UpdateUserDto): Promise<{
         id: string;
         isActive: boolean;
-        email: string;
-        fullName: string;
-        phone: string | null;
         orgUnit: {
             id: string;
             name: string;
         } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
     }>;
     assignRole(userId: string, roleId: string): Promise<{
         id: string;
         isActive: boolean;
         createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        lastLoginAt: Date | null;
-        orgUnit: {
-            id: string;
-            name: string;
-            code: string;
-        } | null;
         userRoles: ({
             role: {
                 id: string;
-                name: string;
                 code: string;
+                name: string;
             };
         } & {
             createdAt: Date;
@@ -138,25 +129,25 @@ export declare class UserService {
             roleId: string;
             expiresAt: Date | null;
         })[];
+        orgUnit: {
+            id: string;
+            code: string;
+            name: string;
+        } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
     }>;
     revokeRole(userId: string, roleId: string): Promise<{
         id: string;
         isActive: boolean;
         createdAt: Date;
-        email: string;
-        fullName: string;
-        phone: string | null;
-        lastLoginAt: Date | null;
-        orgUnit: {
-            id: string;
-            name: string;
-            code: string;
-        } | null;
         userRoles: ({
             role: {
                 id: string;
-                name: string;
                 code: string;
+                name: string;
             };
         } & {
             createdAt: Date;
@@ -165,5 +156,14 @@ export declare class UserService {
             roleId: string;
             expiresAt: Date | null;
         })[];
+        orgUnit: {
+            id: string;
+            code: string;
+            name: string;
+        } | null;
+        email: string;
+        fullName: string;
+        phone: string | null;
+        lastLoginAt: Date | null;
     }>;
 }

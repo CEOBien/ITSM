@@ -27,11 +27,11 @@ export declare class ChangeService {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -55,11 +55,11 @@ export declare class ChangeService {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -79,10 +79,10 @@ export declare class ChangeService {
             };
         } & {
             id: string;
-            content: string;
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            content: string;
             changeId: string;
         })[];
         orgUnit: {
@@ -102,8 +102,8 @@ export declare class ChangeService {
         } & {
             id: string;
             createdAt: Date;
-            userId: string;
             comment: string | null;
+            userId: string;
             changeId: string;
             vote: string | null;
             votedAt: Date | null;
@@ -111,11 +111,11 @@ export declare class ChangeService {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -130,11 +130,11 @@ export declare class ChangeService {
     update(id: string, dto: UpdateChangeDto, actorId: string): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -149,11 +149,11 @@ export declare class ChangeService {
     submit(id: string, actorId: string): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -173,10 +173,10 @@ export declare class ChangeService {
             };
         } & {
             id: string;
-            content: string;
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            content: string;
             changeId: string;
         })[];
         orgUnit: {
@@ -196,8 +196,8 @@ export declare class ChangeService {
         } & {
             id: string;
             createdAt: Date;
-            userId: string;
             comment: string | null;
+            userId: string;
             changeId: string;
             vote: string | null;
             votedAt: Date | null;
@@ -205,11 +205,11 @@ export declare class ChangeService {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -224,11 +224,11 @@ export declare class ChangeService {
     schedule(id: string, dto: ScheduleChangeDto, actorId: string): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -243,11 +243,11 @@ export declare class ChangeService {
     implement(id: string, actorId: string): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -262,11 +262,11 @@ export declare class ChangeService {
     complete(id: string, dto: CompleteChangeDto, actorId: string): Promise<{
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
@@ -285,10 +285,10 @@ export declare class ChangeService {
         };
     } & {
         id: string;
-        content: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
+        content: string;
         changeId: string;
     }>;
     getAuditLog(changeId: string, userId: string): Promise<({
@@ -299,9 +299,9 @@ export declare class ChangeService {
     } & {
         id: string;
         createdAt: Date;
-        note: string | null;
-        entityType: string;
         action: string;
+        entityType: string;
+        note: string | null;
         entityId: string;
         oldValue: Prisma.JsonValue | null;
         newValue: Prisma.JsonValue | null;
@@ -319,11 +319,11 @@ export declare class ChangeService {
     } & {
         id: string;
         description: string;
-        title: string;
-        status: string;
         createdAt: Date;
         updatedAt: Date;
         orgUnitId: string | null;
+        title: string;
+        status: string;
         createdBy: string;
         crNo: string;
         typeCode: string;
